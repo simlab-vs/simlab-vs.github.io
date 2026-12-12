@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SIMLab news</title>
+    <link>https://simlab-vs.ch/news/index.html</link>
+    <description>News from the Scientific &amp; Industrial Machine Learning Laboratory, HES-SO Valais-Wallis</description>
+    <language>en</language>
+    <item>
+      <title>How AI is changing computer science education</title>
+      <link>https://www.hevs.ch/fr/actualites/lintelligence-artificielle-dans-la-formation-des-ingenieures-et-ingenieurs-en-informatique-et-systemes-de-communication-215735</link>
+      <guid isPermaLink="true">https://www.hevs.ch/fr/actualites/lintelligence-artificielle-dans-la-formation-des-ingenieures-et-ingenieurs-en-informatique-et-systemes-de-communication-215735</guid>
+      <pubDate>Fri, 27 Nov 2026 08:00:00 +0000</pubDate>
+      <description>In a Rhône FM chronicle, Grégory Mermoud explains how AI is changing both how computer science is taught at the School of Engineering and the jobs students are preparing for.</description>
+    </item>
+    <item>
+      <title>When trees speak, artificial intelligence listens</title>
+      <link>https://www.hevs.ch/fr/actualites/quand-les-arbres-parlent-l-intelligence-artificielle-ecoute-215148</link>
+      <guid isPermaLink="true">https://www.hevs.ch/fr/actualites/quand-les-arbres-parlent-l-intelligence-artificielle-ecoute-215148</guid>
+      <pubDate>Wed, 09 Sep 2026 08:00:00 +0000</pubDate>
+      <description>HES-SO Valais-Wallis on our SNSF Spark research with WSL: modelling tree physiology and mortality under a changing climate, and what it means for forests in an alpine canton.</description>
+    </item>
+    <item>
+      <title>Training digital talent: a closer look at the ISC programme</title>
+      <link>https://www.hevs.ch/fr/actualites/former-les-talents-du-numerique--zoom-sur-la-filiere-informatique-et-systemes-de-communication-211598</link>
+      <guid isPermaLink="true">https://www.hevs.ch/fr/actualites/former-les-talents-du-numerique--zoom-sur-la-filiere-informatique-et-systemes-de-communication-211598</guid>
+      <pubDate>Fri, 04 Apr 2025 08:00:00 +0000</pubDate>
+      <description>A Rhône FM chronicle with Grégory Mermoud on the Computer Science and Communication Systems programme, where applied AI research with companies feeds directly into teaching.</description>
+    </item>
+  </channel>
+</rss>

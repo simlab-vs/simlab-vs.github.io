@@ -1,14 +1,15 @@
 # SIMLab Website
 
 The website at [simlab-vs.github.io](https://simlab-vs.github.io) showcases SIMLab's
-research projects and team. It is built from plain Markdown files — no web skills needed
+research projects, team and news. It is built from plain Markdown files — no web skills needed
 to keep it up to date.
 
 ## What you can do
 
 - **Add or update a project** — edit a file in `data/projects/`
 - **Add or update a team member** — edit a file in `data/team/`
-- **Change the site layout or style** — edit `index.html` and `build.py`
+- **Post news or a media mention** — add a file in `data/news/`
+- **Change the site layout or style** — edit `index.html`, `assets/site.css` and `build.py`
 
 All content lives in the `data/` directory as simple text files. If you can write an
 email, you can edit this website.
@@ -16,13 +17,16 @@ email, you can edit this website.
 ## How it works
 
 ```
-data/projects/*.md  ─┐
-data/team/*.md      ─┤──► build.py ──► index.html ──► GitHub Pages
+data/projects/*.md  ─┐                 ┌─► index.html
+data/team/*.md      ─┼──► build.py ────┤                 ──► GitHub Pages
+data/news/*.md      ─┤                 └─► news/  (index, posts, RSS feed)
 index.html          ─┘
 ```
 
-`build.py` parses the Markdown files and injects the generated HTML into `index.html`.
-GitHub Pages then serves `index.html` directly from the `main` branch.
+`build.py` parses the Markdown files, injects the generated HTML into `index.html` and
+generates the `news/` pages, which reuse the navigation and footer of `index.html` and the
+styles in `assets/site.css`. GitHub Pages serves the result directly from the `main`
+branch. Never edit files in `news/` by hand: they are rebuilt from scratch every time.
 
 ---
 
@@ -122,6 +126,47 @@ simple "Alumni" line below it (just their name, linked to `website` if set).
 
 ---
 
+### News — `data/news/`
+
+Each file is one news item, named `YYYY-MM-DD-short-name.md`; the date comes from the
+file name and `short-name` becomes the page address (`news/short-name.html`). Use only
+lowercase letters, digits and `-` in the name. Items are listed newest first; the three
+most recent also appear on the home page, and all are in the RSS feed (`news/feed.xml`).
+
+**A post** has its own page. Write the text in ordinary Markdown below the fields:
+headings (`##`), lists, links, **bold**, images.
+
+```markdown
+## Title of the post
+author:  Jane Doe
+tags:    Explainable AI, Ecology & environment
+image:   assets/news/cover.jpg   # optional cover image, put the file in assets/news/
+summary: One or two sentences, shown in lists, on the home page and in link previews.
+
+First paragraph of the post…
+
+## A subheading
+
+More text, a [link](https://example.com), or an image: ![](assets/news/figure.png)
+```
+
+**A media mention or external article** has no page of its own: give a `link:` and no
+text, and the item links straight to it.
+
+```markdown
+## When trees speak, artificial intelligence listens
+link:    https://www.hevs.ch/fr/actualites/…
+source:  hevs.ch     # optional, shown next to the date (default: the link's website)
+lang:    fr          # optional: fr, de or it adds "in French" etc.
+tags:    TrunX
+summary: One or two sentences in English about the article.
+```
+
+Paths to images and pages inside the site (`assets/…`, `index.html#projects`) are written
+as seen from the top of the site; the build fixes them for the news pages.
+
+---
+
 ## Publishing your changes
 
 You don't need to build anything locally. Just edit the files, open a pull request, and
@@ -174,7 +219,8 @@ Until the secret exists, the workflow builds the site and skips publishing.
 
 ## Rebuilding locally (optional)
 
-Requires [uv](https://docs.astral.sh/uv/). No other dependencies.
+Requires [uv](https://docs.astral.sh/uv/), which installs the only dependency
+(the `markdown` package, used for news posts) automatically.
 
 ```bash
 # First time: create the virtual environment
@@ -194,7 +240,7 @@ uv run build.py --check
 1. Create a `data/mysection/` directory with `.md` files using the same format.
 2. Add `<!-- BEGIN:mysection -->` / `<!-- END:mysection -->` markers in `index.html`,
    inside the section's static wrapper (heading, container).
-3. Add CSS for the new section directly in `index.html`.
+3. Add CSS for the new section in `assets/site.css`.
 4. Add a `parse_mysection` / `render_mysection` pair in `build.py` following the
    existing pattern, and add `"mysection": render_mysection(...)` to `sections` in
    `main()`.

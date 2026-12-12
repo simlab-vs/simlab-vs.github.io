@@ -48,10 +48,12 @@ jobs:
           echo "SLUG=$SLUG" >> "$GITHUB_ENV"
           mkdir -p out
           cp index.html out/
-          cp -r assets out/
-          # Keep previews out of search engines and label them clearly
-          sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex, nofollow" />|' out/index.html
-          sed -i "s|<body>|<body>\n<div style=\"background:#fff4c2;color:#5b4a00;font:13px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center\">Preview of branch <b>${SLUG}</b> (${SHA::7}). Not the live site: <a href=\"https://simlab-vs.ch\">simlab-vs.ch</a></div>|" out/index.html
+          cp -r assets news out/
+          # Keep previews out of search engines and label every page clearly
+          for f in $(find out -name '*.html'); do
+            sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex, nofollow" />|' "$f"
+            sed -i "s|<body>|<body>\n<div style=\"background:#fff4c2;color:#5b4a00;font:13px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center\">Preview of branch <b>${SLUG}</b> (${SHA::7}). Not the live site: <a href=\"https://simlab-vs.ch\">simlab-vs.ch</a></div>|" "$f"
+          done
 
       - name: Publish to preview repository
         env:

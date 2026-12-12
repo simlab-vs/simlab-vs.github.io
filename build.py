@@ -5,6 +5,7 @@ sections, and inject them into index.html between marker comments.
 
 Each person has their own file under data/team/<name>.md.
 Each project has its own file under data/projects/<name>.md.
+Each news item has its own file under data/news/YYYY-MM-DD-<slug>.md.
 Files are processed in alphabetical order; prefix with numbers (01-, 02-, …)
 to control display order. Ongoing projects are listed before completed ones.
 
@@ -18,6 +19,10 @@ Markers expected in index.html:
     <!-- BEGIN:projects -->       project list
     <!-- BEGIN:collaborators -->  team grid
     <!-- BEGIN:alumni -->         alumni line
+    <!-- BEGIN:news -->           latest news on the home page
+
+News also produces news/index.html, news/<slug>.html (one per post with a body)
+and news/feed.xml (RSS). The news/ directory is fully generated: do not edit it.
 
 Usage:
     python build.py                   # reads data/, writes index.html in-place
@@ -37,6 +42,7 @@ gets the portrait from their hevs.ch staff page saved as assets/team/<first-last
 from __future__ import annotations
 
 import argparse
+import email.utils
 import hashlib
 import html
 import re
@@ -44,7 +50,10 @@ import sys
 import unicodedata
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
+
+SITE_URL = "https://simlab-vs.ch"
 
 
 # ── Strategy axes ────────────────────────────────────────────────────────────
@@ -491,6 +500,281 @@ def render_alumni(alumni: list[Collaborator]) -> str:
     return f'    <p class="alumni">Alumni: {", ".join(names)}</p>'
 
 
+# ── News ──────────────────────────────────────────────────────────────────────
+
+NEWS_DIR = Path("news")
+_NEWS_FIELDS = {"date", "author", "tags", "image", "summary", "link", "source", "lang"}
+_LANG_NOTE = {"fr": "in French", "de": "in German", "it": "in Italian"}
+
+
+@dataclass
+class NewsItem:
+    slug: str
+    title: str
+    date: str
+    author: str = ""
+    tags: list[str] = field(default_factory=list)
+    image: str = ""
+    summary: str = ""
+    link: str = ""
+    source: str = ""
+    lang: str = ""
+    body: str = ""
+
+    @property
+    def external(self) -> bool:
+        return bool(self.link)
+
+    @property
+    def path(self) -> str:
+        """Address relative to the site root (or the external link)."""
+        return self.link or f"news/{self.slug}.html"
+
+    @property
+    def nice_date(self) -> str:
+        d = datetime.strptime(self.date, "%Y-%m-%d")
+        return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def parse_news(source: Path) -> list[NewsItem]:
+    """One item per file: '## Title', then key: value fields, then the Markdown body."""
+    items: list[NewsItem] = []
+    if not source.is_dir():
+        return items
+    for f in sorted(source.glob("*.md")):
+        lines = re.sub(r"<!--.*?-->", "", f.read_text(), flags=re.DOTALL).splitlines()
+        i = 0
+        while i < len(lines) and not lines[i].startswith("## "):
+            i += 1
+        if i == len(lines):
+            sys.exit(f"[build] Error in {f}: a news file must start with a '## Title' line")
+        title = lines[i][3:].strip()
+        i += 1
+        meta: dict[str, str] = {}
+        while i < len(lines):
+            line = lines[i].strip()
+            m = re.match(r"^([a-zA-Z_]+)\s*:\s*(.*)$", line)
+            if m and m.group(1).lower() in _NEWS_FIELDS:
+                meta[m.group(1).lower()] = m.group(2).strip().strip("<>")
+            elif line:
+                break
+            i += 1
+        body = "\n".join(lines[i:]).strip()
+
+        prefix = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", f.stem)
+        date = meta.get("date") or (prefix.group(1) if prefix else "")
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            sys.exit(f"[build] Error in {f}: 'date' must look like 2026-09-09 "
+                     f"(or name the file 2026-09-09-my-post.md)")
+        slug = prefix.group(2) if prefix else f.stem
+        if not re.fullmatch(r"[a-z0-9-]+", slug):
+            sys.exit(f"[build] Error in {f}: file names may only use lowercase letters, digits and '-'")
+        if not body and not meta.get("link"):
+            sys.exit(f"[build] Error in {f}: a news item needs either a text or a 'link:'")
+        items.append(NewsItem(
+            slug=slug, title=title, date=date,
+            author=meta.get("author", ""),
+            tags=[t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
+            image=meta.get("image", ""),
+            summary=meta.get("summary", ""),
+            link=meta.get("link", ""),
+            source=meta.get("source", ""),
+            lang=meta.get("lang", "").lower(),
+            body=body,
+        ))
+    seen: set[str] = set()
+    for n in items:
+        if n.slug in seen:
+            sys.exit(f"[build] Error: two news files would both create news/{n.slug}.html")
+        seen.add(n.slug)
+    return sorted(items, key=lambda n: n.date, reverse=True)
+
+
+def _relink(fragment: str, root: str) -> str:
+    """Make site-relative links in a fragment work from a page `root` levels deep."""
+    if not root:
+        return fragment
+    fragment = re.sub(r'href="#([^"]*)"', lambda m: f'href="{root}index.html#{m.group(1)}"', fragment)
+    return re.sub(r'(src|href)="(?!https?:|mailto:|tel:|data:|#|/|\.\./)([^"]+)"',
+                  lambda m: f'{m.group(1)}="{root}{m.group(2)}"', fragment)
+
+
+def _news_meta(n: NewsItem, with_date: bool = True) -> str:
+    parts = [esc(n.nice_date)] if with_date else []
+    if n.external:
+        host = n.source or re.sub(r"^https?://(www\.)?", "", n.link).split("/")[0]
+        parts.append(f'<span class="ext">{esc(host)} ↗</span>')
+    elif n.author:
+        parts.append(esc(n.author))
+    if n.lang in _LANG_NOTE:
+        parts.append(_LANG_NOTE[n.lang])
+    return " · ".join(parts)
+
+
+def _news_link(n: NewsItem, root: str = "") -> str:
+    target = ' target="_blank" rel="noopener"' if n.external else ""
+    href = n.link if n.external else f"{root}{n.path}"
+    return f'<a href="{esc(href)}"{target}>{esc(n.title)}</a>'
+
+
+def _news_tags(n: NewsItem) -> str:
+    if not n.tags:
+        return ""
+    return '<div class="news-tags">' + "".join(f"<span>{esc(t)}</span>" for t in n.tags) + "</div>"
+
+
+def render_news_home(items: list[NewsItem]) -> str:
+    if not items:
+        return '    <p class="news-more">No news yet.</p>'
+    cards = []
+    for n in items[:3]:
+        summary = f"\n        <p>{esc(n.summary)}</p>" if n.summary else ""
+        cards.append(f"""\
+      <article class="news-card">
+        <div class="news-meta">{_news_meta(n)}</div>
+        <h3>{_news_link(n)}</h3>{summary}
+      </article>""")
+    return (
+        '    <div class="news-cards">\n' + "\n".join(cards) + "\n    </div>\n"
+        '    <p class="news-more"><a href="news/index.html">All news →</a>'
+        '<a href="news/feed.xml">RSS feed</a></p>'
+    )
+
+
+def _markdown(text: str, root: str) -> str:
+    import markdown  # imported here so the rest of the build works without it
+    out = markdown.markdown(text, extensions=["extra", "sane_lists", "smarty"], output_format="html")
+    return _relink(out, root)
+
+
+def _page(index_html: str, title: str, description: str, body: str,
+          root: str, canonical: str, image: str = "") -> str:
+    nav = re.search(r'<nav class="nav">.*?</nav>', index_html, re.S)
+    footer = re.search(r"<footer>.*?</footer>", index_html, re.S)
+    if not (nav and footer):
+        sys.exit("[build] Error: index.html must contain <nav class=\"nav\"> and <footer> for news pages")
+    og_image = f'\n  <meta property="og:image" content="{esc(SITE_URL + "/" + image)}" />' if image else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(description)}" />
+  <meta property="og:title" content="{esc(title)}" />
+  <meta property="og:description" content="{esc(description)}" />
+  <meta property="og:url" content="{esc(canonical)}" />{og_image}
+  <link rel="canonical" href="{esc(canonical)}" />
+  <link rel="stylesheet" href="{root}assets/site.css" />
+  <link rel="alternate" type="application/rss+xml" title="SIMLab news" href="{root}news/feed.xml" />
+</head>
+<body>
+<!-- Generated by build.py from data/news/ – edit the Markdown files, not this page. -->
+
+{_relink(nav.group(0), root)}
+
+<main>
+{body}
+</main>
+
+{_relink(footer.group(0), root)}
+</body>
+</html>
+"""
+
+
+def render_news_index(items: list[NewsItem], index_html: str) -> str:
+    rows = []
+    for n in items:
+        summary = f"<p>{esc(n.summary)}</p>" if n.summary else ""
+        rows.append(f"""\
+      <li>
+        <div class="when">{esc(n.nice_date)}</div>
+        <div>
+          <div class="news-meta">{_news_meta(n, with_date=False) or "&nbsp;"}</div>
+          <h3>{_news_link(n, "../")}</h3>{summary}{_news_tags(n)}
+        </div>
+      </li>""")
+    body = f"""\
+<div class="wrap">
+  <div class="page-head">
+    <div class="eyebrow">News</div>
+    <h1>News</h1>
+    <p>Results, projects and the lab in the media. <a href="feed.xml">Subscribe via RSS</a>.</p>
+  </div>
+  <ul class="news-list">
+{chr(10).join(rows) if rows else '      <li><div></div><div>No news yet.</div></li>'}
+  </ul>
+</div>"""
+    return _page(index_html, "News – SIMLab", "News from SIMLab, the Scientific & Industrial "
+                 "Machine Learning Laboratory at HES-SO Valais-Wallis.", body, "../",
+                 f"{SITE_URL}/news/index.html")
+
+
+def render_news_post(n: NewsItem, index_html: str) -> str:
+    meta = esc(n.nice_date) + (f" · {esc(n.author)}" if n.author else "")
+    lead = f'\n    <p class="lead">{esc(n.summary)}</p>' if n.summary else ""
+    cover = (f'\n  <figure class="cover"><img src="../{esc(n.image)}" alt="" /></figure>'
+             if n.image else "")
+    body = f"""\
+<article class="article">
+  <a class="back" href="index.html">← All news</a>
+  <header>
+    <div class="news-meta">{meta}</div>
+    <h1>{esc(n.title)}</h1>{lead}
+  </header>{cover}
+  <div class="prose">
+{_markdown(n.body, "../")}
+  </div>
+  {_news_tags(n)}
+</article>"""
+    return _page(index_html, f"{n.title} – SIMLab", n.summary or n.title, body, "../",
+                 f"{SITE_URL}/{n.path}", n.image)
+
+
+def render_feed(items: list[NewsItem]) -> str:
+    def x(t: str) -> str:
+        return html.escape(t, quote=False)
+    entries = []
+    for n in items[:30]:
+        link = n.link or f"{SITE_URL}/{n.path}"
+        when = email.utils.format_datetime(
+            datetime.strptime(n.date, "%Y-%m-%d").replace(hour=8, tzinfo=timezone.utc))
+        entries.append(f"""\
+    <item>
+      <title>{x(n.title)}</title>
+      <link>{x(link)}</link>
+      <guid isPermaLink="true">{x(link)}</guid>
+      <pubDate>{when}</pubDate>
+      <description>{x(n.summary)}</description>
+    </item>""")
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>SIMLab news</title>
+    <link>{SITE_URL}/news/index.html</link>
+    <description>News from the Scientific &amp; Industrial Machine Learning Laboratory, HES-SO Valais-Wallis</description>
+    <language>en</language>
+{chr(10).join(entries)}
+  </channel>
+</rss>
+"""
+
+
+def write_news(items: list[NewsItem], index_html: str) -> None:
+    """Regenerate the news/ directory from scratch."""
+    NEWS_DIR.mkdir(exist_ok=True)
+    for old in list(NEWS_DIR.glob("*.html")) + list(NEWS_DIR.glob("*.xml")):
+        old.unlink()
+    (NEWS_DIR / "index.html").write_text(render_news_index(items, index_html))
+    (NEWS_DIR / "feed.xml").write_text(render_feed(items))
+    for n in items:
+        if not n.external:
+            (NEWS_DIR / f"{n.slug}.html").write_text(render_news_post(n, index_html))
+
+
 # ── Injection ─────────────────────────────────────────────────────────────────
 
 def inject(html_text: str, key: str, content: str) -> str:
@@ -531,6 +815,7 @@ def main() -> None:
 
     people = parse_collaborators(team_source)
     projects = parse_projects(projects_source)
+    news = parse_news(data_dir / "news")
     alumni = [c for c in people if c.role.lower() == "alumni"]
     team = [c for c in people if c.role.lower() != "alumni"]
 
@@ -543,6 +828,7 @@ def main() -> None:
         "projects": render_projects(projects),
         "collaborators": render_collaborators(team),
         "alumni": render_alumni(alumni),
+        "news": render_news_home(news),
     }
 
     if args.check:
@@ -558,10 +844,13 @@ def main() -> None:
     for key, content in sections.items():
         text = inject(text, key, content)
     index.write_text(text)
+    write_news(news, text)
 
     unplaced = [p.label for p in projects if not (p.domains and p.expertise)]
+    posts = sum(not n.external for n in news)
     print(f"[build] Wrote {len(projects)} project(s), {len(team)} team member(s) and "
-          f"{len(alumni)} alumni into {index}")
+          f"{len(alumni)} alumni into {index}; {len(news)} news item(s), "
+          f"{posts} with their own page, into {NEWS_DIR}/")
     if unplaced:
         print(f"[build] Note: not on the strategy matrix (missing domain or expertise): {', '.join(unplaced)}")
 
