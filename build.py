@@ -23,6 +23,15 @@ Usage:
     python build.py                   # reads data/, writes index.html in-place
     python build.py --check           # dry-run: print generated HTML, no write
     python build.py --data other/dir  # override data directory
+    python build.py --fetch-photos    # first download missing portraits from hevs.ch
+
+Team photos, in order of preference:
+    1. `picture:` field (path or URL)
+    2. assets/team/<first-last>.jpg (or .png/.webp), e.g. assets/team/gregory-mermoud.jpg
+    3. Gravatar of `email:`
+    4. initials
+With --fetch-photos, anyone with a `hevs:` profile URL and no photo of type 1 or 2
+gets the portrait from their hevs.ch staff page saved as assets/team/<first-last>.jpg.
 """
 
 from __future__ import annotations
@@ -32,6 +41,8 @@ import hashlib
 import html
 import re
 import sys
+import unicodedata
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -109,14 +120,20 @@ class Collaborator:
     email: str = ""
     picture: str = ""
     interests: str = ""
+    hevs: str = ""
     bio: str = ""
+
+    @property
+    def slug(self) -> str:
+        ascii_name = unicodedata.normalize("NFKD", self.name).encode("ascii", "ignore").decode()
+        return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
 
 
 # ── Parser ───────────────────────────────────────────────────────────────────
 
 _KNOWN_FIELDS = {
     "funding", "period", "partners", "website", "github", "status",
-    "short", "domain", "expertise", "sector",
+    "short", "domain", "expertise", "sector", "hevs",
     "role", "title", "affiliation", "email", "picture", "interests", "portfolio",
 }
 
@@ -211,6 +228,7 @@ def parse_collaborators(source: Path) -> list[Collaborator]:
             email=e.get("email", ""),
             picture=e.get("picture", ""),
             interests=e.get("interests", ""),
+            hevs=e.get("hevs", ""),
             bio=e.get("body", ""),
         )
         for e in entries
@@ -354,10 +372,70 @@ def render_projects(projects: list[Project]) -> str:
     return "\n".join(out)
 
 
+# ── Team photos ───────────────────────────────────────────────────────────────
+
+PHOTO_DIR = Path("assets/team")
+_PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+_HEVS_PROFILE = re.compile(r"^https://(www\.)?hevs\.ch/[a-z]{2}/collaborateurs/[a-z0-9-]+-\d+/?$")
+_HEVS_PORTRAIT = re.compile(r'/media/image/\d+/medium_1_1/[^"\'?\s]+\.(?:jpe?g|png|webp)')
+
+
+def local_photo(c: Collaborator) -> Path | None:
+    for ext in _PHOTO_EXTS:
+        f = PHOTO_DIR / f"{c.slug}{ext}"
+        if f.exists():
+            return f
+    return None
+
+
+def _http_get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "simlab-site-build"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def fetch_hevs_photos(people: list[Collaborator]) -> None:
+    """Download portraits from hevs.ch staff pages for people without a photo.
+
+    Never fails the build: problems are reported and the person keeps their
+    current fallback (Gravatar or initials).
+    """
+    for c in people:
+        if not c.hevs or c.picture or local_photo(c):
+            continue
+        if not _HEVS_PROFILE.match(c.hevs):
+            print(f"[photos] {c.name}: 'hevs' must be a staff page like "
+                  f"https://www.hevs.ch/en/collaborateurs/name-123456 (got {c.hevs})")
+            continue
+        try:
+            page = _http_get(c.hevs).decode("utf-8", "replace")
+            candidates = sorted(set(_HEVS_PORTRAIT.findall(page)))
+            # Prefer files that look like this person's portrait; never the page header
+            candidates = [u for u in candidates if "/header-" not in u]
+            candidates.sort(key=lambda u: ("portrait" not in u, c.slug.split("-")[-1] not in u))
+            if not candidates:
+                print(f"[photos] {c.name}: no portrait on {c.hevs}")
+                continue
+            data = _http_get("https://www.hevs.ch" + candidates[0])
+            ext = Path(candidates[0]).suffix.lower().replace(".jpeg", ".jpg")
+            if not data or len(data) > 2_000_000:
+                print(f"[photos] {c.name}: unexpected image size ({len(data)} bytes), skipped")
+                continue
+            PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+            dest = PHOTO_DIR / f"{c.slug}{ext}"
+            dest.write_bytes(data)
+            print(f"[photos] {c.name}: saved {dest} ({len(data) // 1024} KB)")
+        except Exception as exc:  # network errors, HTTP errors, …
+            print(f"[photos] {c.name}: could not fetch from {c.hevs} ({exc})")
+
+
 def _avatar(c: Collaborator) -> str:
     initials = "".join(w[0].upper() for w in c.name.split()[:2])
+    local = local_photo(c)
     if c.picture:
         src = c.picture
+    elif local:
+        src = local.as_posix()
     elif c.email:
         digest = hashlib.md5(c.email.strip().lower().encode()).hexdigest()
         src = f"https://www.gravatar.com/avatar/{digest}?s=400&d=mp"
@@ -387,6 +465,8 @@ def render_collaborators(team: list[Collaborator]) -> str:
             links.append(f'<a href="{esc(c.website)}" target="_blank" rel="noopener">Website</a>')
         if c.portfolio:
             links.append(f'<a href="{esc(c.portfolio)}" target="_blank" rel="noopener">Publications</a>')
+        if c.hevs:
+            links.append(f'<a href="{esc(c.hevs)}" target="_blank" rel="noopener">HES-SO profile</a>')
         if links:
             detail.append(f'<p class="lnk">{" · ".join(links)}</p>')
         more = (
@@ -438,6 +518,8 @@ def main() -> None:
                     help="Directory containing team/ and projects/ subdirs (default: data/)")
     ap.add_argument("--output", default="index.html",
                     help="HTML file to update in-place (default: index.html)")
+    ap.add_argument("--fetch-photos", action="store_true",
+                    help="Download missing team portraits from hevs.ch profiles (see `hevs:`)")
     args = ap.parse_args()
 
     data_dir = Path(args.data)
@@ -451,6 +533,9 @@ def main() -> None:
     projects = parse_projects(projects_source)
     alumni = [c for c in people if c.role.lower() == "alumni"]
     team = [c for c in people if c.role.lower() != "alumni"]
+
+    if args.fetch_photos:
+        fetch_hevs_photos(team)
 
     sections = {
         "stats": render_stats(projects, team),

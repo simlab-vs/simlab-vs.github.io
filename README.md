@@ -94,13 +94,25 @@ title:       Prof. Dr.
 affiliation: HES-SO
 website:     https://example.com
 email:       name@example.com   # used for Gravatar avatar, not shown publicly
+hevs:        https://www.hevs.ch/en/collaborateurs/doe-123456   # HES-SO staff page
 interests:   Machine Learning, Control Systems
 
 One or two sentences of bio.
 ```
 
-The `email` field drives the profile photo via [Gravatar](https://gravatar.com). If no
-email is set, a placeholder avatar is shown.
+**Photo.** The first of these that exists is used:
+
+1. `picture:` — a path (e.g. `assets/team/jane.jpg`) or URL.
+2. `assets/team/<first-last>.jpg` (or `.png`/`.webp`), e.g. `assets/team/jane-doe.jpg`.
+3. The [Gravatar](https://gravatar.com) of `email:`.
+4. The person's initials.
+
+**Portraits from hevs.ch.** Add the address of your staff page on
+[hevs.ch](https://www.hevs.ch) as `hevs:` (it looks like
+`https://www.hevs.ch/en/collaborateurs/<name>-<number>`). When your pull request is built, CI downloads the portrait from that page
+into `assets/team/<first-last>.jpg` and commits it, but only if you have no photo yet.
+To replace it, delete the file or set `picture:`. Locally: `uv run build.py --fetch-photos`.
+The `hevs:` page is also linked as "HES-SO profile" under "About".
 
 The name links to `website` (or `portfolio` if there is no website). Interests, bio
 and links are shown when a visitor opens "About" under the person's photo.

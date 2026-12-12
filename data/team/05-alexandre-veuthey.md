@@ -1,5 +1,6 @@
 ## Alexandre Veuthey
 role: Research Engineer
+hevs: https://www.hevs.ch/en/collaborateurs/veuthey-215070
 email: alexandre.veuthey@hevs.ch
 interests: Machine Learning, Computer Vision, Computer Graphics
 

@@ -1,5 +1,6 @@
 ## Marc Gillioz
 role: Senior Scientist
+hevs: https://www.hevs.ch/en/collaborateurs/gillioz-215068
 title: Dr.
 email: marc.gillioz@gmail.com
 website: https://gillioz.github.io/
