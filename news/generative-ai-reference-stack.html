@@ -39,7 +39,7 @@
     <p class="lead">A mid-sized institution can now run most of its generative AI on open-weight models and open-source tools, under its own rules, for a predictable cost. This piece sets out that stack as eight decisions.</p>
   </header>
   <div class="prose">
-<p>The frontier labs still lead on the hardest tasks. But for scripting, prototyping, document
+<p>The frontier labs still lead on the hardest tasks, but for scripting, prototyping, document
 work and data processing, the open stack is good enough, and the engineering to run it is
 well understood. Below are the eight decisions, with what we would choose in December 2026
 and why.</p>
@@ -255,7 +255,7 @@ task on your own work.</p>
 request, so limiting harnesses takes several layers, from weakest to strongest:</p>
 <ol>
 <li><strong>Client headers: a label, not a lock.</strong> LiteLLM can route or reject requests by
-   User-Agent, but its own documentation warns that the header is client-supplied and any
+   User-Agent, but the header is client-supplied and any
    caller can spoof it (<a href="https://docs.litellm.ai/docs/proxy/tag_routing">LiteLLM</a>). Use it
    to label traffic and spot unapproved clients in the logs.</li>
 <li><strong>Credentials tied to the approved setup.</strong> Issue gateway keys only through the
@@ -271,9 +271,7 @@ request, so limiting harnesses takes several layers, from weakest to strongest:<
 <li><strong>Managed harness settings.</strong> On managed machines, the harnesses&rsquo; own admin controls
    apply: OpenCode, Codex CLI and Cline accept centrally managed settings that can deny
    providers, tool servers or individual tools
-   (<a href="https://www.getmaxim.ai/articles/open-source-ai-coding-agents/">Maxim</a>), and Copilot CLI
-   applies an organisation&rsquo;s allowlist of tool servers
-   (<a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">GitHub</a>).</li>
+   (<a href="https://www.getmaxim.ai/articles/open-source-ai-coding-agents/">Maxim</a>).</li>
 <li><strong>Devices and network.</strong> Software allowlisting on managed devices, and blocking direct
    access to external AI APIs from the institutional network, keep traffic flowing through
    the gateway.</li>
