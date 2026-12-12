@@ -1,5 +1,5 @@
 ## Marc Gillioz
-role: Senior scientist
+role: Senior Scientist
 title: Dr.
 email: marc.gillioz@gmail.com
 website: https://gillioz.github.io/

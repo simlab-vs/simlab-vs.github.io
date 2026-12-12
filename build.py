@@ -6,11 +6,18 @@ sections, and inject them into index.html between marker comments.
 Each person has their own file under data/team/<name>.md.
 Each project has its own file under data/projects/<name>.md.
 Files are processed in alphabetical order; prefix with numbers (01-, 02-, …)
-to control display order.
+to control display order. Ongoing projects are listed before completed ones.
+
+Projects are placed on the strategy matrix (expertise × domain) through their
+`domain:` and `expertise:` fields. The allowed values are defined in DOMAINS and
+EXPERTISE below; an unknown value stops the build with a helpful message.
 
 Markers expected in index.html:
-    <!-- BEGIN:projects -->  ...  <!-- END:projects -->
-    <!-- BEGIN:collaborators -->  ...  <!-- END:collaborators -->
+    <!-- BEGIN:stats -->          key figures in the hero
+    <!-- BEGIN:matrix -->         strategy matrix (table rows)
+    <!-- BEGIN:projects -->       project list
+    <!-- BEGIN:collaborators -->  team grid
+    <!-- BEGIN:alumni -->         alumni line
 
 Usage:
     python build.py                   # reads data/, writes index.html in-place
@@ -25,8 +32,33 @@ import hashlib
 import html
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+
+# ── Strategy axes ────────────────────────────────────────────────────────────
+# key → (label, one-line description). The order here is the order on the site.
+
+EXPERTISE: dict[str, tuple[str, str]] = {
+    "hybrid-ml":       ("Hybrid & scientific ML",
+                        "Differentiable physical and process models, coupled with learnable components."),
+    "uq":              ("Uncertainty quantification",
+                        "Bayesian calibration and probabilistic forecasts that say how much to trust them."),
+    "xai":             ("Explainable AI",
+                        "Models whose behaviour can be inspected and linked to known mechanisms."),
+    "computer-vision": ("Computer vision",
+                        "Measurement and inspection from images and 3D data."),
+    "llm":             ("Language models & agents",
+                        "LLM assistants and agentic systems that run on partners’ own infrastructure."),
+}
+
+DOMAINS: dict[str, tuple[str, str]] = {
+    "energy":        ("Energy", "hydropower, buildings"),
+    "environment":   ("Ecology & environment", "forests, water, hazards"),
+    "life-sciences": ("Life sciences", "biochemistry, bioanalytics"),
+    "manufacturing": ("Manufacturing", "precision industry"),
+    "digital":       ("Cybersecurity & software", "digital sovereignty"),
+}
 
 
 # ── Data models ──────────────────────────────────────────────────────────────
@@ -34,13 +66,36 @@ from pathlib import Path
 @dataclass
 class Project:
     title: str
+    short: str = ""
     funding: str = ""
     period: str = ""
     partners: str = ""
     website: str = ""
     github: str = ""
     status: str = ""
+    sector: str = ""
+    domains: list[str] = field(default_factory=list)
+    expertise: list[str] = field(default_factory=list)
     description: str = ""
+
+    @property
+    def name(self) -> str:
+        """Acronym part of 'ACRONYM – Subtitle' titles, else the whole title."""
+        return re.split(r"\s+[–—-]\s+", self.title, maxsplit=1)[0]
+
+    @property
+    def subtitle(self) -> str:
+        parts = re.split(r"\s+[–—-]\s+", self.title, maxsplit=1)
+        return parts[1] if len(parts) > 1 else ""
+
+    @property
+    def label(self) -> str:
+        """Short label used on the strategy matrix."""
+        return self.short or self.name
+
+    @property
+    def completed(self) -> bool:
+        return self.status.lower() == "completed"
 
 
 @dataclass
@@ -61,6 +116,7 @@ class Collaborator:
 
 _KNOWN_FIELDS = {
     "funding", "period", "partners", "website", "github", "status",
+    "short", "domain", "expertise", "sector",
     "role", "title", "affiliation", "email", "picture", "interests", "portfolio",
 }
 
@@ -108,21 +164,38 @@ def _parse_md_files(dir_path: Path) -> list[dict]:
     return entries
 
 
+def _split_keys(value: str, allowed: dict, field_name: str, project: str) -> list[str]:
+    keys = [k.strip().lower() for k in value.split(",") if k.strip()]
+    for k in keys:
+        if k not in allowed:
+            sys.exit(
+                f"[build] Error in project '{project}': unknown {field_name} '{k}'.\n"
+                f"        Allowed values: {', '.join(allowed)}"
+            )
+    return keys
+
+
 def parse_projects(source: Path) -> list[Project]:
     entries = _parse_md_files(source) if source.is_dir() else _parse_entries(source.read_text())
-    return [
+    projects = [
         Project(
             title=e["heading"],
+            short=e.get("short", ""),
             funding=e.get("funding", ""),
             period=e.get("period", ""),
             partners=e.get("partners", ""),
             website=e.get("website", ""),
             github=e.get("github", ""),
             status=e.get("status", ""),
-            description=e.get("body", ""),
+            sector=e.get("sector", ""),
+            domains=_split_keys(e.get("domain", ""), DOMAINS, "domain", e["heading"]),
+            expertise=_split_keys(e.get("expertise", ""), EXPERTISE, "expertise", e["heading"]),
+            description=" ".join(e.get("body", "").split()),
         )
         for e in entries
     ]
+    # Stable sort: ongoing first, completed last, file order otherwise
+    return sorted(projects, key=lambda p: p.completed)
 
 
 def parse_collaborators(source: Path) -> list[Collaborator]:
@@ -144,79 +217,9 @@ def parse_collaborators(source: Path) -> list[Collaborator]:
     ]
 
 
-# ── HTML generators ───────────────────────────────────────────────────────────
+# ── HTML helpers ──────────────────────────────────────────────────────────────
 
-_FUNDING_COLORS: dict[str, tuple[str, str]] = {
-    "horizon":    ("#1d4ed8", "#dbeafe"),  # blue
-    "snsf":       ("#065f46", "#d1fae5"),  # green
-    "innosuisse": ("#92400e", "#fef3c7"),  # amber
-    "hes-so":     ("#6b21a8", "#f3e8ff"),  # purple
-}
-
-def _funding_badge(funding: str) -> str:
-    if not funding:
-        return ""
-    key = funding.lower().split()[0]
-    color, bg = _FUNDING_COLORS.get(key, ("#374151", "#f3f4f6"))
-    return (
-        f'<span class="badge" style="background:{bg};color:{color}">'
-        f'{html.escape(funding)}</span>'
-    )
-
-
-def _status_badge(status: str) -> str:
-    if not status:
-        return ""
-    if status.lower() == "ongoing":
-        return '<span class="badge badge-status ongoing">ongoing</span>'
-    if status.lower() == "completed":
-        return '<span class="badge badge-status completed">completed</span>'
-    return f'<span class="badge badge-status">{html.escape(status)}</span>'
-
-
-def render_projects(projects: list[Project]) -> str:
-    if not projects:
-        return "<p>No projects found.</p>"
-
-    cards = []
-    for p in projects:
-        badges = _funding_badge(p.funding) + _status_badge(p.status)
-        meta_parts = []
-        if p.period:
-            meta_parts.append(f'<span>{html.escape(p.period)}</span>')
-        if p.partners:
-            meta_parts.append(
-                f'<span class="partners">{html.escape(p.partners)}</span>'
-            )
-        meta = f'<div class="proj-meta">{" · ".join(meta_parts)}</div>' if meta_parts else ""
-
-        links = []
-        if p.website:
-            links.append(
-                f'<a class="proj-link" href="{html.escape(p.website)}" '
-                f'target="_blank" rel="noopener">Project website →</a>'
-            )
-        if p.github:
-            links.append(
-                f'<a class="proj-link" href="{html.escape(p.github)}" '
-                f'target="_blank" rel="noopener">GitHub →</a>'
-            )
-        links_html = ' <span class="proj-link-sep">·</span> '.join(links)
-
-        desc = f'<p class="proj-desc">{html.escape(p.description)}</p>' if p.description else ""
-
-        cards.append(f"""\
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>{html.escape(p.title)}</h3>
-          <div class="badges">{badges}</div>
-        </div>
-        {meta}
-        {desc}
-        {links_html}
-      </div>""")
-
-    return "\n".join(cards)
+esc = html.escape
 
 
 def _render_inline(text: str) -> str:
@@ -224,15 +227,10 @@ def _render_inline(text: str) -> str:
     result = ""
     last_end = 0
     for m in re.finditer(r'\[([^\]]*)\]\(([^)]*)\)', text):
-        result += re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>',
-                         html.escape(text[last_end:m.start()]))
-        result += (
-            f'<a href="{html.escape(m.group(2))}" target="_blank" rel="noopener">'
-            f'{html.escape(m.group(1))}</a>'
-        )
+        result += re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', esc(text[last_end:m.start()]))
+        result += f'<a href="{esc(m.group(2))}" target="_blank" rel="noopener">{esc(m.group(1))}</a>'
         last_end = m.end()
-    result += re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>',
-                     html.escape(text[last_end:]))
+    result += re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', esc(text[last_end:]))
     return result
 
 
@@ -240,25 +238,23 @@ def _render_bio(text: str) -> str:
     """Convert plain text / simple markdown (bullets, links, bold) to HTML."""
     if not text.strip():
         return ""
-    lines = text.splitlines()
     parts: list[str] = []
     in_list = False
     para_lines: list[str] = []
 
     def flush_para() -> None:
         if para_lines:
-            parts.append(f'<p class="collab-bio">{_render_inline(" ".join(para_lines))}</p>')
+            parts.append(f'<p>{_render_inline(" ".join(para_lines))}</p>')
             para_lines.clear()
 
-    for line in lines:
+    for line in text.splitlines():
         stripped = line.strip()
-        is_bullet = stripped.startswith("- ") or stripped.startswith("* ")
-        if is_bullet:
+        if stripped.startswith(("- ", "* ")):
             flush_para()
             if not in_list:
-                parts.append('<ul class="collab-bio-list">')
+                parts.append("<ul>")
                 in_list = True
-            parts.append(f'<li>{_render_inline(stripped[2:])}</li>')
+            parts.append(f"<li>{_render_inline(stripped[2:])}</li>")
         else:
             if in_list:
                 parts.append("</ul>")
@@ -267,156 +263,152 @@ def _render_bio(text: str) -> str:
                 para_lines.append(stripped)
             else:
                 flush_para()
-
     if in_list:
         parts.append("</ul>")
     flush_para()
-    return "\n".join(parts)
+    return "".join(parts)
+
+
+# ── Renderers ─────────────────────────────────────────────────────────────────
+
+def _funder_key(funding: str) -> str:
+    return funding.lower().split()[0] if funding else ""
+
+
+def render_stats(projects: list[Project], team: list[Collaborator]) -> str:
+    active = sum(not p.completed for p in projects)
+    funders = len({_funder_key(p.funding) for p in projects if p.funding})
+    return f"""\
+      <div><b>{active}</b><span>active research projects</span></div>
+      <div><b>{funders}</b><span>funding bodies, from Horizon Europe to the Canton du Valais</span></div>
+      <div><b>{len(team)}</b><span>researchers and engineers</span></div>
+      <div><b>Sion</b><span>School of Engineering, Institute of Informatics</span></div>"""
+
+
+def render_matrix(projects: list[Project]) -> str:
+    head = ['<th scope="col"><span class="axis">Expertise ↓ · Domain →</span></th>']
+    for dk, (name, sub) in DOMAINS.items():
+        head.append(
+            f'<th scope="col"><button class="hd" type="button" data-d="{dk}" data-label="{esc(name)}">'
+            f'{esc(name)}<small>{esc(sub)}</small></button></th>'
+        )
+    rows = []
+    for xk, (xname, xdesc) in EXPERTISE.items():
+        cells = [
+            f'<th scope="row"><button class="hd" type="button" data-x="{xk}" data-label="{esc(xname)}">'
+            f'<b>{esc(xname)}</b><span>{esc(xdesc)}</span></button></th>'
+        ]
+        for dk, (dname, _) in DOMAINS.items():
+            here = [p for p in projects if xk in p.expertise and dk in p.domains]
+            if not here:
+                cells.append(f'<td class="empty" data-x="{xk}" data-d="{dk}" title="Open to new collaborations"></td>')
+                continue
+            pills = "".join(
+                f'<span class="pill{" done" if p.completed else ""}" data-p="{esc(p.label)}">{esc(p.label)}</span>'
+                for p in here
+            )
+            aria = f'{xname} in {dname}: {", ".join(p.label for p in here)}'
+            cells.append(f'<td tabindex="0" data-x="{xk}" data-d="{dk}" aria-label="{esc(aria)}">{pills}</td>')
+        rows.append("        <tr>" + "".join(cells) + "</tr>")
+    return (
+        '      <table class="matrix" id="matrix">\n'
+        f'        <thead><tr>{"".join(head)}</tr></thead>\n'
+        '        <tbody>\n' + "\n".join(rows) + '\n        </tbody>\n'
+        '      </table>'
+    )
+
+
+def render_projects(projects: list[Project]) -> str:
+    if not projects:
+        return "<p>No projects found.</p>"
+    out = []
+    for p in projects:
+        sector = p.sector or (DOMAINS[p.domains[0]][0] if p.domains else "")
+        status = (
+            '<span class="status">Completed</span>' if p.completed
+            else '<span class="status live">Ongoing</span>' if p.status else ""
+        )
+        sub = f" <small>{esc(p.subtitle)}</small>" if p.subtitle else ""
+        links = []
+        if p.website:
+            host = re.sub(r"^https?://(www\.)?", "", p.website).rstrip("/")
+            links.append(f'<a href="{esc(p.website)}" target="_blank" rel="noopener">{esc(host)} ↗</a>')
+        if p.github:
+            links.append(f'<a href="{esc(p.github)}" target="_blank" rel="noopener">GitHub ↗</a>')
+        links_html = f'\n          <div class="links">{"".join(links)}</div>' if links else ""
+        tags = "".join(f"<span>{esc(EXPERTISE[k][0])}</span>" for k in p.expertise)
+        tags_html = f'\n          <div class="tags">{tags}</div>' if tags else ""
+        meta = []
+        for label, value in (("Funding", p.funding), ("Partner", p.partners), ("Period", p.period)):
+            if value:
+                meta.append(f"<dt>{label}</dt><dd>{esc(value)}</dd>")
+        desc = f"\n          <p>{esc(p.description)}</p>" if p.description else ""
+        out.append(f"""\
+      <article class="proj{' done' if p.completed else ''}" data-d="{' '.join(p.domains)}" data-x="{' '.join(p.expertise)}" data-p="{esc(p.label)}">
+        <div class="dom">{esc(sector)}{status}</div>
+        <div>
+          <h3>{esc(p.name)}{sub}</h3>{desc}{links_html}{tags_html}
+        </div>
+        <dl>{''.join(meta)}</dl>
+      </article>""")
+    return "\n".join(out)
+
+
+def _avatar(c: Collaborator) -> str:
+    initials = "".join(w[0].upper() for w in c.name.split()[:2])
+    if c.picture:
+        src = c.picture
+    elif c.email:
+        digest = hashlib.md5(c.email.strip().lower().encode()).hexdigest()
+        src = f"https://www.gravatar.com/avatar/{digest}?s=400&d=mp"
+    else:
+        return f'<div class="ph" aria-hidden="true">{esc(initials)}</div>'
+    return f'<img src="{esc(src)}" alt="" loading="lazy" />'
+
+
+def render_collaborators(team: list[Collaborator]) -> str:
+    if not team:
+        return "<p>No team members found.</p>"
+    out = []
+    for c in team:
+        display = f"{c.title} {c.name}".strip()
+        link = c.website or c.portfolio
+        name_html = (
+            f'<a href="{esc(link)}" target="_blank" rel="noopener">{esc(display)}</a>' if link else esc(display)
+        )
+        detail = []
+        if c.interests:
+            detail.append(f'<p class="int">{esc(", ".join(t.strip().rstrip(".") for t in c.interests.split(",") if t.strip()))}</p>')
+        bio = _render_bio(c.bio)
+        if bio:
+            detail.append(f'<div class="bio">{bio}</div>')
+        links = []
+        if c.website:
+            links.append(f'<a href="{esc(c.website)}" target="_blank" rel="noopener">Website</a>')
+        if c.portfolio:
+            links.append(f'<a href="{esc(c.portfolio)}" target="_blank" rel="noopener">Publications</a>')
+        if links:
+            detail.append(f'<p class="lnk">{" · ".join(links)}</p>')
+        more = (
+            f'\n        <details><summary>About</summary>{"".join(detail)}</details>' if detail else ""
+        )
+        out.append(f"""\
+      <div class="person">
+        {_avatar(c)}
+        <h3>{name_html}</h3>
+        <p>{esc(c.role)}</p>{more}
+      </div>""")
+    return "\n".join(out)
 
 
 def render_alumni(alumni: list[Collaborator]) -> str:
     if not alumni:
         return ""
-
-    items = []
-    for a in alumni:
-        if a.website:
-            items.append(
-                f'<li><a href="{html.escape(a.website)}" target="_blank" '
-                f'rel="noopener">{html.escape(a.name)}</a></li>'
-            )
-        else:
-            items.append(f'<li><span>{html.escape(a.name)}</span></li>')
-
-    return "\n".join(items)
-
-
-def render_collaborators(collaborators: list[Collaborator]) -> str:
-    if not collaborators:
-        return "<p>No collaborators found.</p>"
-
-    cards = []
-    for c in collaborators:
-        # Avatar: explicit photo > Gravatar (if email) > coloured initials
-        initials = "".join(w[0].upper() for w in c.name.split()[:2])
-        if c.picture:
-            avatar = (
-                f'<img class="collab-photo" src="{html.escape(c.picture)}" '
-                f'alt="{html.escape(initials)}" />'
-            )
-        elif c.email:
-            digest = hashlib.md5(c.email.strip().lower().encode()).hexdigest()
-            gravatar_url = f"https://www.gravatar.com/avatar/{digest}?s=200&d=mp"
-            avatar = (
-                f'<img class="collab-photo" src="{gravatar_url}" '
-                f'alt="{html.escape(initials)}" />'
-            )
-        else:
-            avatar = f'<div class="collab-avatar">{initials}</div>'
-
-        display_name = f"{c.title} {c.name}".strip() if c.title else c.name
-        if c.website:
-            name_tag = (
-                f'<a href="{html.escape(c.website)}" '
-                f'target="_blank" rel="noopener">{html.escape(display_name)}</a>'
-            )
-        else:
-            name_tag = html.escape(display_name)
-
-        subtitle_parts = []
-        if c.role:
-            subtitle_parts.append(html.escape(c.role))
-        if c.affiliation:
-            subtitle_parts.append(html.escape(c.affiliation))
-        subtitle = (
-            f'<div class="collab-subtitle">{" · ".join(subtitle_parts)}</div>'
-            if subtitle_parts else ""
-        )
-
-        if c.interests:
-            tags = "".join(
-                f'<span class="interest-tag">{html.escape(t.strip())}</span>'
-                for t in c.interests.split(",") if t.strip()
-            )
-            interests_html = f'<div class="collab-interests">{tags}</div>'
-        else:
-            interests_html = ""
-
-        bio = _render_bio(c.bio)
-
-        links = []
-        if c.website:
-            links.append(
-                f'<a class="collab-link" href="{html.escape(c.website)}" '
-                f'target="_blank" rel="noopener">Website →</a>'
-            )
-        if c.portfolio:
-            links.append(
-                f'<a class="collab-link" href="{html.escape(c.portfolio)}" '
-                f'target="_blank" rel="noopener">Portfolio →</a>'
-            )
-        links_html = (
-            f'<div class="collab-links">{"&ensp;·&ensp;".join(links)}</div>'
-            if links else ""
-        )
-
-        cards.append(f"""\
-      <div class="collab-card">
-        {avatar}
-        <div class="collab-body">
-          <h3>{name_tag}</h3>
-          {interests_html}
-          {subtitle}
-          {bio}
-          {links_html}
-        </div>
-      </div>""")
-
-    return "\n".join(cards)
-
-
-# ── Section HTML ─────────────────────────────────────────────────────────────
-
-_PROJECTS_SECTION = """\
-  <section class="db-section" id="projects">
-    <div class="section-label">Projects</div>
-    <h2>Research Projects</h2>
-    <div class="proj-list">
-{cards}
-    </div>
-  </section>"""
-
-_COLLABORATORS_SECTION = """\
-  <section class="db-section" id="team">
-    <div class="section-label">People</div>
-    <h2>Team</h2>
-    <div class="collab-grid">
-{cards}
-    </div>
-  </section>"""
-
-_ALUMNI_SECTION = """\
-  <section class="db-section" id="alumni">
-    <div class="section-label">People</div>
-    <h2>Alumni</h2>
-    <ul class="alumni-list">
-{items}
-    </ul>
-  </section>"""
-
-
-def build_projects_html(projects: list[Project]) -> str:
-    return _PROJECTS_SECTION.format(cards=render_projects(projects))
-
-
-def build_collaborators_html(collaborators: list[Collaborator]) -> str:
-    return _COLLABORATORS_SECTION.format(cards=render_collaborators(collaborators))
-
-
-def build_alumni_html(alumni: list[Collaborator]) -> str:
-    if not alumni:
-        return ""
-    return _ALUMNI_SECTION.format(items=render_alumni(alumni))
+    names = [
+        f'<a href="{esc(a.website)}" target="_blank" rel="noopener">{esc(a.name)}</a>' if a.website else esc(a.name)
+        for a in alumni
+    ]
+    return f'    <p class="alumni">Alumni: {", ".join(names)}</p>'
 
 
 # ── Injection ─────────────────────────────────────────────────────────────────
@@ -428,8 +420,8 @@ def inject(html_text: str, key: str, content: str) -> str:
         r'.*?'
         r'(<!-- END:' + re.escape(key) + r' -->)'
     )
-    replacement = r'\1\n' + content + r'\n    \2'
-    result, n = re.subn(pattern, replacement, html_text, flags=re.DOTALL)
+    result, n = re.subn(pattern, lambda m: f"{m.group(1)}\n{content}\n    {m.group(2)}",
+                        html_text, flags=re.DOTALL)
     if n == 0:
         sys.exit(f"[build] Error: marker <!-- BEGIN:{key} --> not found in index.html")
     return result
@@ -449,53 +441,44 @@ def main() -> None:
     args = ap.parse_args()
 
     data_dir = Path(args.data)
-
-    # Resolve team source: prefer data/team/ dir, fall back to data/collaborators.md
     team_source = data_dir / "team"
-    if not team_source.is_dir():
-        team_source = data_dir / "collaborators.md"
-        if not team_source.exists():
-            sys.exit(f"[build] Error: neither {data_dir / 'team'} nor {data_dir / 'collaborators.md'} found")
-
-    # Resolve projects source: prefer data/projects/ dir, fall back to data/projects.md
     projects_source = data_dir / "projects"
-    if not projects_source.is_dir():
-        projects_source = data_dir / "projects.md"
-        if not projects_source.exists():
-            sys.exit(f"[build] Error: neither {data_dir / 'projects'} nor {data_dir / 'projects.md'} found")
+    for d in (team_source, projects_source):
+        if not d.is_dir():
+            sys.exit(f"[build] Error: {d} not found")
 
-    all_collaborators = parse_collaborators(team_source)
+    people = parse_collaborators(team_source)
     projects = parse_projects(projects_source)
+    alumni = [c for c in people if c.role.lower() == "alumni"]
+    team = [c for c in people if c.role.lower() != "alumni"]
 
-    alumni = [c for c in all_collaborators if c.role.lower() == "alumni"]
-    collaborators = [c for c in all_collaborators if c.role.lower() != "alumni"]
-
-    proj_html = build_projects_html(projects)
-    collab_html = build_collaborators_html(collaborators)
-    alumni_html = build_alumni_html(alumni)
+    sections = {
+        "stats": render_stats(projects, team),
+        "matrix": render_matrix(projects),
+        "projects": render_projects(projects),
+        "collaborators": render_collaborators(team),
+        "alumni": render_alumni(alumni),
+    }
 
     if args.check:
-        print("── Projects ─────────────────────────────────")
-        print(proj_html)
-        print("\n── Collaborators ────────────────────────────")
-        print(collab_html)
-        print("\n── Alumni ────────────────────────────────────")
-        print(alumni_html)
+        for key, content in sections.items():
+            print(f"── {key} ".ljust(60, "─"))
+            print(content)
         return
 
     index = Path(args.output)
     if not index.exists():
         sys.exit(f"[build] Error: {index} not found")
-
     text = index.read_text()
-    text = inject(text, "projects", proj_html)
-    text = inject(text, "collaborators", collab_html)
-    text = inject(text, "alumni", alumni_html)
+    for key, content in sections.items():
+        text = inject(text, key, content)
     index.write_text(text)
 
-    print(f"[build] Wrote {len(projects)} project(s), "
-          f"{len(collaborators)} collaborator(s), and "
-          f"{len(alumni)} alumnus/alumna(e) into {index}")
+    unplaced = [p.label for p in projects if not (p.domains and p.expertise)]
+    print(f"[build] Wrote {len(projects)} project(s), {len(team)} team member(s) and "
+          f"{len(alumni)} alumni into {index}")
+    if unplaced:
+        print(f"[build] Note: not on the strategy matrix (missing domain or expertise): {', '.join(unplaced)}")
 
 
 if __name__ == "__main__":

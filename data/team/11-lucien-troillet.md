@@ -1,5 +1,5 @@
 ## Lucien Troillet
-role: Scientific Collaborator
+role: Scientist
 title: Dr.
 email: lucien.troillet@hes-so.ch
 interests: ML techniques for environmental issues

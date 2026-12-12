@@ -1,10 +1,12 @@
 ## AI4SWEng – AI-Driven Software Engineering
-funding: Horizon
+funding: Horizon Europe
 period: 2025–2028
 website: https://ai4sweng.eu/
 status: ongoing
+domain: digital
+expertise: llm
+sector: Software engineering
 
-European research project investigating how large language models and AI agents can
-assist and automate software engineering tasks, from requirements analysis and code
-generation to testing and maintenance. SIMLab contributes expertise in hybrid modelling
-and uncertainty quantification for AI-assisted development pipelines.
+European project on how language models and AI agents can support software engineering.
+SIMLab works on agentic infrastructure, such as agents that combine vision-language models
+with geographic information systems, and on execution tracing for post-mortem debugging.

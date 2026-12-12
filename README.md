@@ -35,29 +35,50 @@ existing one. The format is a `## Title` heading, optional `key: value` fields, 
 free-form description:
 
 ```markdown
-## Project Title
-funding: Horizon          # Horizon | SNSF | Innosuisse | HES-SO (or any string)
-period:  2024–2027
-partners: EPFL, WSL
-website: https://example.com
-github:  https://github.com/simlab-vs/my-project
-status:  ongoing          # ongoing | completed
+## ACRONYM – Short Subtitle
+short:     Label          # optional: label on the strategy matrix (default: ACRONYM)
+funding:   Innosuisse     # e.g. Horizon Europe | SNSF | Innosuisse | HES-SO | Canton du Valais
+period:    2024–2027
+partners:  Company SA
+website:   https://example.com
+github:    https://github.com/simlab-vs/my-project
+status:    ongoing        # ongoing | completed (completed projects are listed last)
+domain:    energy         # one or more, comma-separated (see below)
+expertise: hybrid-ml, uq  # one or more, comma-separated (see below)
+sector:    Hydropower     # optional: label shown next to the project (default: domain name)
 
 One or more sentences describing the project. Wrap long lines freely —
 the script joins them into a single paragraph.
 ```
 
-All fields are optional. Only the `## Title` is required.
+Only the `## Title` is required. A title of the form `ACRONYM – Subtitle` is shown
+as a bold acronym followed by the subtitle.
 
-**Funding badge colours**
+**The strategy matrix.** The site shows a matrix of our expertise (rows) against
+application domains (columns). Each project appears in every cell where one of its
+`expertise` values meets one of its `domain` values. Allowed values:
 
-| Value      | Badge colour |
-|------------|-------------|
-| Horizon    | Blue        |
-| SNSF       | Green       |
-| Innosuisse | Amber       |
-| HES-SO     | Purple      |
-| other      | Grey        |
+| `domain`        | Column                   |
+|-----------------|--------------------------|
+| `energy`        | Energy                   |
+| `environment`   | Ecology & environment    |
+| `life-sciences` | Life sciences            |
+| `manufacturing` | Manufacturing            |
+| `digital`       | Cybersecurity & software |
+
+| `expertise`       | Row                        |
+|-------------------|----------------------------|
+| `hybrid-ml`       | Hybrid & scientific ML     |
+| `uq`              | Uncertainty quantification |
+| `xai`             | Explainable AI             |
+| `computer-vision` | Computer vision            |
+| `llm`             | Language models & agents   |
+
+A misspelled value stops the build with a message listing the allowed values. To add
+or rename a row or column, edit `EXPERTISE` or `DOMAINS` at the top of `build.py`.
+
+The key figures at the top of the page (active projects, funding bodies, team size)
+are computed from these files too.
 
 ---
 
@@ -81,9 +102,11 @@ One or two sentences of bio.
 The `email` field drives the profile photo via [Gravatar](https://gravatar.com). If no
 email is set, a placeholder avatar is shown.
 
+The name links to `website` (or `portfolio` if there is no website). Interests, bio
+and links are shown when a visitor opens "About" under the person's photo.
+
 **Alumni** — set `role: Alumni` to move someone out of the Team grid and into the
-simple "Alumni" list at the bottom of the People section (just their name, linked to
-`website` if set).
+simple "Alumni" line below it (just their name, linked to `website` if set).
 
 ---
 
@@ -97,7 +120,7 @@ CI will rebuild `index.html` automatically.
 1. Edit or create files under `data/`.
 2. Commit and push your branch.
 3. Open a pull request — CI rebuilds `index.html` and commits it to your branch.
-4. Merge once the preview looks good.
+4. Check the preview of your branch (see below), then merge.
 
 ```bash
 # Example: add yourself to the team
@@ -108,6 +131,32 @@ git commit -m "feat(team): add Jane Doe"
 git push origin add-jane-doe
 # then open a pull request on GitHub
 ```
+
+---
+
+## Previewing a branch
+
+Every push to a branch other than `main` is built and published to a separate preview
+site, without touching the live site:
+
+    https://simlab-vs.ch/simlab-preview/<branch-name>/
+
+Previews carry a yellow "Preview of branch …" banner and are hidden from search
+engines. The workflow is `.github/workflows/preview.yml`; the link is also shown in
+the summary of each workflow run under the repository's Actions tab.
+
+**One-time setup** (repository admins):
+
+1. Create the repository `simlab-vs/simlab-preview` (public, initialised with a README)
+   and enable GitHub Pages on it: *Settings → Pages → Deploy from a branch → `main` / root*.
+2. Create a key pair: `ssh-keygen -t ed25519 -N "" -f preview_key -C "simlab preview"`.
+3. In `simlab-vs/simlab-preview`: *Settings → Deploy keys → Add deploy key*, paste
+   `preview_key.pub` and tick **Allow write access**.
+4. In this repository: *Settings → Secrets and variables → Actions → New repository
+   secret*, name `PREVIEW_DEPLOY_KEY`, value: the contents of `preview_key`.
+   Then delete both key files from your computer.
+
+Until the secret exists, the workflow builds the site and skips publishing.
 
 ---
 
@@ -131,8 +180,9 @@ uv run build.py --check
 ## Adding a new section to the site
 
 1. Create a `data/mysection/` directory with `.md` files using the same format.
-2. Add `<!-- BEGIN:mysection -->` / `<!-- END:mysection -->` markers in `index.html`.
+2. Add `<!-- BEGIN:mysection -->` / `<!-- END:mysection -->` markers in `index.html`,
+   inside the section's static wrapper (heading, container).
 3. Add CSS for the new section directly in `index.html`.
-4. Add a `parse_mysection` / `render_mysection` / `build_mysection_html` function trio
-   in `build.py` following the existing pattern, and call `inject(text, "mysection", …)`
-   in `main()`.
+4. Add a `parse_mysection` / `render_mysection` pair in `build.py` following the
+   existing pattern, and add `"mysection": render_mysection(...)` to `sections` in
+   `main()`.

@@ -1,5 +1,5 @@
 ## Francesco Rubbo
-role: Scientific Collaborator
+role: Senior Scientist
 title: Dr.
 email: <francesco.rubbo@hevs.ch>
 portfolio: <https://scholar.google.com/citations?hl=en&user=iPfDBYkAAAAJ>

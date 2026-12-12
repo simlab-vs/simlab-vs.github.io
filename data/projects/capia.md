@@ -1,11 +1,13 @@
-## CAPIA – AI-Based Cutting Tool Precision Control
+## CAPIA – Cutting-Tool Inspection
 funding: Innosuisse
 period: 2026–2027
 partners: Eskenazi SA
 website: https://www.eskenazi.ch
 status: ongoing
+domain: manufacturing
+expertise: computer-vision
 
 Contrôle Autonome de la Précision des outils de coupe par Intelligence Artificielle.
-Innosuisse project with Eskenazi SA developing real-time machine-learning models for
-in-process monitoring and automatic correction of cutting-tool precision, reducing scrap
-rates and improving surface quality in high-precision machining.
+Computer-vision metrology for the quality control of high-precision end mills: images are
+aligned with reference 3D meshes, features are extracted automatically and whole batches are
+analysed against the manufacturing catalogue.

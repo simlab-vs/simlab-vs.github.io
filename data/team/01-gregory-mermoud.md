@@ -1,6 +1,6 @@
-## Gregory Mermoud
+## Grégory Mermoud
 
-role: Director
+role: Professor & Director
 title: Prof. Dr.
 email: <gregory.mermoud@hevs.ch>
 website: <https://gregorymermoud.ch>

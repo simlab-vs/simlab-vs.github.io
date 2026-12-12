@@ -1,11 +1,13 @@
-## Sovereign Spearphishing Detection
+## Sovereign Spear-Phishing Detection
+short: Spear-phishing
 funding: Innosuisse
 period: 2026–2027
 partners: Infomaniak
 status: ongoing
+domain: digital
+expertise: llm
+sector: Cybersecurity
 
-Innosuisse project with Infomaniak developing a sovereign, open-source solution for
-automated spearphishing detection. The system combines large language models with
-behavioural analysis to identify highly targeted email attacks without relying on
-third-party cloud infrastructure, addressing privacy and data-sovereignty requirements
-for Swiss organisations.
+An open-source system that detects highly targeted email attacks by combining large language
+models with behavioural analysis, without relying on third-party cloud infrastructure, for
+organisations that need to keep their data in Switzerland.

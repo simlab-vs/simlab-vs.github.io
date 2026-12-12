@@ -1,2 +1,2 @@
 ## Marta Rende
-role: Assistant
+role: Research Assistant

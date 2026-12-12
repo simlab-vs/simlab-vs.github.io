@@ -3,806 +3,737 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMLab – Scientific and Industrial Machine Learning Laboratory</title>
-  <link rel="preload" as="image" href="assets/banner.webp" fetchpriority="high" />
+  <title>SIMLab – Scientific & Industrial Machine Learning Laboratory</title>
+  <meta name="description" content="SIMLab builds hybrid, interpretable and uncertainty-aware machine learning for energy, environment, industry and cybersecurity. HES-SO Valais-Wallis, Sion." />
   <style>
     :root {
-      --accent: #2563eb;
-      --accent-light: #dbeafe;
-      --text: #1e293b;
-      --muted: #64748b;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
+      --ink: #12171f;
+      --text: #2a313c;
+      --muted: #646d7a;
+      --faint: #9aa1ab;
+      --line: #e5e7eb;
+      --wash: #f6f7f8;
+      --accent: #123c4d;        /* deep petrol, carried over from the current banner */
+      --accent-soft: #e8eff1;
+      /* ISC majors – official colours */
+      --isc-emb: rgb(152,199,191);
+      --isc-sec: rgb(226,171,186);
+      --isc-net: rgb(168,144,192);
+      --isc-sw:  rgb(140,198,230);
+      --isc-data: rgb(247,241,159);
+      --max: 1120px;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text); background: #fff; line-height: 1.6; font-size: 16px;
+      -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
-    /* ── Header ── */
-    header {
-      background: #123c4d url('assets/banner.webp') center/cover no-repeat;
-      color: #fff;
-      padding: 5rem 1.5rem 4rem;
-      text-align: center;
+    /* ── Nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92);
+      backdrop-filter: saturate(180%) blur(10px); border-bottom: 1px solid var(--line);
     }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav .brand { text-decoration: none; font-size: 20px; letter-spacing: .02em; color: var(--faint); font-weight: 400; display: flex; align-items: baseline; }
+    .nav .brand b { color: var(--accent); font-weight: 700; }
+    .nav .brand span { font-size: 12px; color: var(--muted); letter-spacing: 0; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
+    @media (max-width: 600px) { .nav .brand span { display: none; } }
+    .nav ul { display: flex; gap: 28px; list-style: none; font-size: 14px; }
+    .nav ul a { text-decoration: none; color: var(--muted); }
+    .nav ul a:hover { color: var(--ink); }
+    .nav .cta { color: var(--accent) !important; font-weight: 600; }
 
-    header .logo {
-      display: inline-block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #93c5fd;
-      margin-bottom: 1rem;
+    /* ── Type ── */
+    .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
     }
+    h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; font-weight: 600; }
+    h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.06; }
+    h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
+    h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+    .lead { font-size: 19px; color: var(--muted); max-width: 640px; }
 
-    header h1 {
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      max-width: 820px;
-      margin: 0 auto 1.25rem;
+    section { padding: 96px 0; border-top: 1px solid var(--line); }
+    .sec-head { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; margin-bottom: 48px; align-items: start; }
+    .sec-head > div:first-child { padding-top: 12px; }
+    .sec-head p { color: var(--muted); max-width: 620px; }
+
+    /* ── Hero ── */
+    .hero { padding: 112px 0 88px; border-top: 0; }
+    .hero .eyebrow { margin-bottom: 28px; }
+    .hero h1 { max-width: 900px; margin-bottom: 28px; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero .actions { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 12px 20px; font-size: 15px; font-weight: 500; text-decoration: none;
+      border: 1px solid var(--ink); border-radius: 999px; transition: background .15s, color .15s;
     }
+    .btn.primary { background: var(--ink); color: #fff; }
+    .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+    .btn:not(.primary):hover { background: var(--wash); }
 
-    header h1 span { color: #60a5fa; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 88px; border-top: 1px solid var(--line); }
+    .facts div { padding: 24px 24px 0 0; }
+    .facts b { display: block; font-size: 34px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .facts span { font-size: 14px; color: var(--muted); }
 
-    p.tagline {
-      font-size: 1.15rem;
-      color: var(--accent-light);
-      max-width: 600px;
-      margin: 0 auto;
-      text-align: center;
-      padding: 1.75rem 1.5rem 0;
+    .strip { padding: 28px 0; background: var(--wash); border-top: 1px solid var(--line); }
+    .strip .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; font-size: 14px; }
+    .strip .eyebrow { margin-bottom: 6px; }
+    .strip p { color: var(--ink); }
+    .strip p span { color: var(--faint); margin: 0 8px; }
+
+    /* ── Approach: translational bridge ── */
+    .bridge { list-style: none; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: stretch; }
+    .bridge li { padding: 28px 28px 32px; border: 1px solid var(--line); position: relative; }
+    .bridge li + li { border-left: 0; }
+    .bridge li:not(:last-child)::after {
+      content: "→"; position: absolute; right: -13px; top: 50%; transform: translateY(-50%); z-index: 1;
+      width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted);
     }
+    .bridge .n { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; }
+    .bridge h3 { margin-bottom: 10px; }
+    .bridge p { font-size: 15px; color: var(--muted); }
+    .bridge li.us { background: var(--accent); border-color: var(--accent); }
+    .bridge li.us .n { color: #8fb0ba; }
+    .bridge li.us h3 { color: #fff; }
+    .bridge li.us p { color: #c5d7dc; }
 
-    header .affiliation {
-      display: inline-block;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 2rem;
-      padding: 0.45rem 1.1rem;
-      font-size: 0.9rem;
-      color: #94a3b8;
+    /* ── Strategy matrix ── */
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .matrix { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; }
+    .matrix th, .matrix td { border: 1px solid var(--line); vertical-align: top; text-align: left; }
+    .matrix thead th { padding: 14px 14px 12px; font-size: 14px; font-weight: 600; color: var(--ink); border-top: 0; vertical-align: bottom; }
+    .matrix thead th:first-child { width: 25%; border-left: 0; }
+    .matrix thead th small { display: block; font-weight: 400; color: var(--faint); font-size: 12px; margin-top: 2px; }
+    .matrix thead th:last-child, .matrix td:last-child { border-right: 0; }
+    .matrix tbody th { padding: 16px 16px 16px 0; border-left: 0; font-weight: 400; }
+    .matrix tbody th b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .matrix tbody th span { font-size: 13px; color: var(--muted); line-height: 1.45; display: block; }
+    .matrix tbody tr:last-child th, .matrix tbody tr:last-child td { border-bottom: 0; }
+    .matrix .axis { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+    .matrix button.hd { all: unset; cursor: pointer; display: block; }
+    .matrix button.hd:hover b, .matrix thead button.hd:hover { color: var(--accent); }
+    .matrix td { padding: 10px; height: 92px; cursor: pointer; transition: background .15s; }
+    .matrix td:hover { background: var(--wash); }
+    .matrix td.empty { cursor: default; }
+    .matrix td.empty:hover { background: transparent; }
+    .matrix td.empty::after { content: ""; display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); margin: 34px auto 0; }
+    .matrix td.on { background: var(--accent-soft); }
+    .matrix td.dim { opacity: .35; }
+    .pill {
+      display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 9px; margin: 0 4px 4px 0; border-radius: 3px;
+      background: var(--ink); color: #fff; transition: background .15s;
     }
+    .pill.hl { background: var(--accent); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--accent); }
+    .pill.done { background: #fff; color: var(--muted); border: 1px solid var(--line); }
 
-    header .affiliation a {
-      color: #93c5fd;
-      text-decoration: none;
+    /* ── Highlight ── */
+    .highlight { background: var(--accent); color: #dfe9ec; border-top: 0; }
+    .highlight h2 { color: #fff; max-width: 560px; }
+    .highlight .sec-head p { color: #a9c2ca; }
+    .highlight .eyebrow { color: #8fb0ba; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(255,255,255,.2); }
+    .stats div { padding: 28px 28px 0 0; }
+    .stats b { display: block; font-size: clamp(40px, 5vw, 56px); font-weight: 600; color: #fff; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stats span { font-size: 15px; color: #a9c2ca; display: block; margin-top: 8px; max-width: 280px; }
+    .highlight .more { margin-top: 48px; font-size: 14px; color: #a9c2ca; }
+    .highlight .more a { color: #fff; }
+
+    /* ── Projects ── */
+    .filterbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; margin-bottom: 16px;
+      background: var(--accent-soft); font-size: 14px; color: var(--text); border-radius: 4px;
     }
-
-    header .affiliation a:hover { text-decoration: underline; }
-
-    /* ── Logos ── */
-    .header-logos {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 2.5rem;
-      flex-wrap: wrap;
+    .filterbar[hidden] { display: none; }
+    .filterbar b { color: var(--accent); font-weight: 600; }
+    .filterbar button { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; }
+    .proj .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .proj .tags span { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+    .proj {
+      display: grid; grid-template-columns: 180px 1fr 220px; gap: 32px; padding: 28px 0; border-top: 1px solid var(--line);
     }
+    .proj:last-child { border-bottom: 1px solid var(--line); }
+    .proj[hidden] { display: none; }
+    .proj .dom { font-size: 13px; color: var(--muted); }
+    .proj .dom .status { display: block; margin-top: 4px; font-size: 12px; color: var(--faint); }
+    .proj .dom .status.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2f9e6e; margin-right: 6px; vertical-align: 1px; }
+    .proj h3 { margin-bottom: 6px; }
+    .proj h3 small { font-weight: 400; color: var(--muted); font-size: 15px; letter-spacing: 0; }
+    .proj p { font-size: 15px; color: var(--muted); max-width: 620px; }
+    .proj .links { margin-top: 10px; font-size: 14px; }
+    .proj .links a { color: var(--accent); text-decoration: none; margin-right: 16px; }
+    .proj .links a:hover { text-decoration: underline; }
+    .proj dl { font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-content: start; }
+    .proj dt { color: var(--faint); }
+    .proj dd { color: var(--ink); }
+    .proj.done h3, .proj.done p { opacity: .75; }
 
-    .logo-simlab {
-      height: 80px;
-      width: auto;
+    /* ── Audiences ── */
+    .aud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .aud article { background: #fff; padding: 28px 24px 32px; display: flex; flex-direction: column; }
+    .aud .eyebrow { margin-bottom: 14px; }
+    .aud h3 { margin-bottom: 12px; }
+    .aud p { font-size: 15px; color: var(--muted); flex: 1; }
+    .aud ul { list-style: none; font-size: 14px; margin: 16px 0 0; }
+    .aud li { padding: 6px 0; border-top: 1px solid var(--line); }
+    .aud a.go { margin-top: 20px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .aud a.go:hover { text-decoration: underline; }
+    .majors li { display: flex; align-items: center; gap: 10px; }
+    .majors i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+    /* ── Publications ── */
+    .pubs { list-style: none; }
+    .pubs li { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 22px 0; border-top: 1px solid var(--line); }
+    .pubs li:last-child { border-bottom: 1px solid var(--line); }
+    .pubs .yr { font-size: 13px; color: var(--muted); }
+    .pubs .t { color: var(--ink); font-weight: 500; }
+    .pubs .a { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .pubs .a b { font-weight: 500; color: var(--text); }
+    .pubs .v { font-size: 14px; color: var(--muted); font-style: italic; }
+
+    /* ── Team ── */
+    .team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 40px 24px; }
+    .person img, .person .ph {
+      width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: var(--wash);
+      filter: grayscale(100%); transition: filter .25s; margin-bottom: 14px;
     }
-
-    .logo-hevs {
-      height: 36px;
-      width: auto;
-      opacity: 0.9;
-      filter: brightness(0) invert(1);
-    }
-
-    /* ── Layout ── */
-    main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 4rem 1.5rem 6rem;
-    }
-
-    /* ── Section headings ── */
-    .section-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.6rem;
-    }
-
-    h2 {
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 1rem;
-    }
-
-    /* ── Intro ── */
-    .intro {
-      max-width: 700px;
-      margin-bottom: 4rem;
-    }
-
-    .intro p {
-      font-size: 1.1rem;
-      color: var(--muted);
-    }
-
-    /* ── Research areas grid ── */
-    .areas-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.25rem;
-      margin-top: 1.75rem;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem;
-      transition: box-shadow 0.2s, transform 0.2s;
-    }
-
-    .card:hover {
-      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-      transform: translateY(-2px);
-    }
-
-    .card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--accent-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-      font-size: 1.25rem;
-    }
-
-    .card h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    .card p {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .card .tools {
-      margin-top: 0.9rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .tag {
-      background: var(--accent-light);
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-
-    .tag:hover { background: #bfdbfe; }
-
-    /* ── Philosophy strip ── */
-    .philosophy {
-      margin-top: 4rem;
-      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
-      border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 2.5rem 2rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 1.5rem;
-    }
-
-    .philosophy .icon {
-      font-size: 2rem;
-      flex-shrink: 0;
-    }
-
-    .philosophy h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 0.4rem;
-    }
-
-    .philosophy p {
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
+    .person:hover img { filter: none; }
+    .person .ph { display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--faint); font-weight: 500; }
+    .person h3 { font-size: 15px; }
+    .person h3 a { text-decoration: none; }
+    .person h3 a:hover { color: var(--accent); }
+    .person p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+    .person details { margin-top: 8px; font-size: 13px; }
+    .person summary { cursor: pointer; color: var(--accent); list-style: none; font-size: 13px; }
+    .person summary::-webkit-details-marker { display: none; }
+    .person summary::after { content: " +"; }
+    .person details[open] summary::after { content: " −"; }
+    .person details .int { color: var(--ink); margin-top: 8px; }
+    .person details .bio p, .person details .bio li { color: var(--muted); margin-top: 8px; }
+    .person details .bio ul { padding-left: 16px; }
+    .person details .lnk a { color: var(--accent); }
+    .alumni { margin-top: 48px; font-size: 14px; color: var(--muted); }
+    .alumni a { color: var(--text); }
 
     /* ── Footer ── */
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+    footer { border-top: 1px solid var(--line); padding: 72px 0 40px; background: var(--wash); }
+    footer .grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
+    footer h2 { margin-bottom: 16px; }
+    footer p, footer li { font-size: 14px; color: var(--muted); }
+    footer ul { list-style: none; }
+    footer li { padding: 3px 0; }
+    footer .eyebrow { margin-bottom: 12px; }
+    footer .logos { display: flex; gap: 32px; align-items: center; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+    footer .logos img { height: 34px; width: auto; opacity: .85; }
+    footer .legal { margin-left: auto; font-size: 12px; color: var(--faint); }
+
+    @media (max-width: 960px) {
+      .nav ul li:not(:last-child) { display: none; }
+      .sec-head { grid-template-columns: 1fr; gap: 16px; }
+      .aud { grid-template-columns: 1fr 1fr; }
+      .bridge { grid-template-columns: 1fr; }
+      .bridge li + li { border-left: 1px solid var(--line); border-top: 0; }
+      .bridge li:not(:last-child)::after { content: "↓"; right: auto; left: 28px; top: auto; bottom: -13px; transform: none; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .team { grid-template-columns: repeat(3, 1fr); }
+      .proj { grid-template-columns: 1fr; gap: 10px; }
+      .proj dl { grid-template-columns: auto 1fr; }
+      .pubs li { grid-template-columns: 1fr; gap: 6px; }
+      footer .grid { grid-template-columns: 1fr; }
     }
-
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    footer a:hover { text-decoration: underline; }
-
     @media (max-width: 600px) {
-      .philosophy { flex-direction: column; gap: 0.75rem; }
+      section { padding: 64px 0; }
+      .hero { padding: 64px 0 56px; }
+      .aud, .stats, .strip .wrap { grid-template-columns: 1fr; }
+      .team { grid-template-columns: 1fr 1fr; }
+      footer .logos { flex-wrap: wrap; }
+      footer .legal { margin-left: 0; width: 100%; }
     }
-
-    /* ── DB sections shared ── */
-    .db-section {
-      margin-top: 5rem;
-    }
-
-    /* ── Badges ── */
-    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-    }
-
-    .badge-status.ongoing  { background: #dcfce7; color: #166534; }
-    .badge-status.completed { background: #f1f5f9; color: #475569; }
-
-    /* ── Projects list ── */
-    .proj-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin-top: 1.75rem;
-    }
-
-    .proj-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem 1.75rem;
-      transition: box-shadow 0.2s;
-    }
-
-    .proj-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
-
-    .proj-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.5rem;
-    }
-
-    .proj-header h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      flex: 1;
-    }
-
-    .proj-meta {
-      font-size: 0.83rem;
-      color: var(--muted);
-      margin-bottom: 0.6rem;
-    }
-
-    .proj-meta .partners {
-      color: var(--muted);
-    }
-
-    .proj-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.65;
-      margin-bottom: 0.75rem;
-    }
-
-    .proj-link {
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .proj-link:hover { text-decoration: underline; }
-
-    .proj-link-sep { color: var(--border); }
-
-    .collab-link {
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .collab-link:hover { text-decoration: underline; }
-
-    .collab-links { margin-top: 0.5rem; }
-
-    /* ── Alumni list ── */
-    .alumni-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem 1rem;
-      margin-top: 1.5rem;
-      padding: 0;
-      list-style: none;
-    }
-
-    .alumni-list li {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.45rem 1.1rem;
-      font-size: 0.9rem;
-    }
-
-    .alumni-list a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .alumni-list a:hover { color: var(--accent); text-decoration: underline; }
-
-    .alumni-list span { color: var(--text); font-weight: 600; }
-
-    /* ── Collaborators grid ── */
-    .collab-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-      margin-top: 1.75rem;
-    }
-
-    .collab-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      gap: 1.1rem;
-      align-items: flex-start;
-      transition: box-shadow 0.2s;
-    }
-
-    .collab-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.07); }
-
-    .collab-avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      color: #fff;
-      font-size: 1.4rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .collab-photo {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 2px solid var(--border);
-    }
-
-    .collab-body {
-      min-width: 0;
-    }
-
-    .collab-body h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.2rem;
-    }
-
-    .collab-body h3 a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .collab-body h3 a:hover { color: var(--accent); }
-
-    .collab-subtitle {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 0.4rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .collab-interests {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-      margin-top: 0.35rem;
-      margin-bottom: 0;
-    }
-
-    .interest-tag {
-      font-size: 0.71rem;
-      font-weight: 500;
-      background: var(--accent-light);
-      color: var(--accent);
-      padding: 0.15rem 0.55rem;
-      border-radius: 99px;
-    }
-
-    .collab-bio {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-top: 0.5rem;
-      margin-bottom: 0;
-    }
-
-    .collab-bio-list {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 0.5rem 0 0 1.1rem;
-      padding: 0;
-    }
-
-    .collab-bio-list li { margin-bottom: 0.2rem; }
-
-    .collab-bio a,
-    .collab-bio-list a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .collab-bio a:hover,
-    .collab-bio-list a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="header-logos">
-    <img src="assets/logo-simlab.png" alt="SIMLab" class="logo-simlab" />
-    <img src="assets/logo-hevs.svg" alt="HES-SO Valais-Wallis" class="logo-hevs" />
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SIMLab home"><b>SIM</b>LAB<span>Scientific &amp; Industrial ML Lab</span></a>
+    <ul>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#strategy">Strategy</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a class="cta" href="#work-with-us">Work with us</a></li>
+    </ul>
   </div>
-  <h1>Scientific and Industrial<br><span>Machine Learning</span> Laboratory</h1>
-  <p class="tagline">
-    Developing and applying machine learning techniques to solve complex real-world problems.
-  </p>
+</nav>
+
+<!-- ═══ Hero ═══ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">Scientific &amp; Industrial Machine Learning Laboratory · HES-SO Valais-Wallis</div>
+    <h1><em>Translational</em> machine learning, from research to real-world impact.</h1>
+    <p class="lead">
+      Translational medicine carries discoveries from the lab to the patient. We do the same for
+      machine learning: SIMLab does the applied research that turns new methods into models that are
+      accurate, interpretable and honest about their uncertainty, with partners in energy, ecology,
+      life sciences, manufacturing and cybersecurity.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#work-with-us">Partner with us</a>
+      <a class="btn" href="#projects">Explore our projects</a>
+    </div>
+
+    <div class="facts">
+    <!-- BEGIN:stats -->
+      <div><b>8</b><span>active research projects</span></div>
+      <div><b>5</b><span>funding bodies, from Horizon Europe to the Canton du Valais</span></div>
+      <div><b>10</b><span>researchers and engineers</span></div>
+      <div><b>Sion</b><span>School of Engineering, Institute of Informatics</span></div>
+    <!-- END:stats -->
+    </div>
+  </div>
 </header>
 
-<main>
-
-  <!-- About -->
-  <section class="intro">
-    <div class="section-label">About</div>
-    <h2>Who we are</h2>
-    <p>
-      SIMLab works in close collaboration with academic and industrial partners, with a strong emphasis
-      on practical applications and ensuring the real-world impact of our research.
-    </p>
-  </section>
-
-  <!-- Research areas -->
-  <section>
-    <div class="section-label">Research</div>
-    <h2>Core Areas</h2>
-
-    <div class="areas-grid">
-
-      <div class="card">
-        <div class="card-icon">∂</div>
-        <h3>Differential Programming</h3>
-        <p>
-          We heavily rely on general differentiable programs, enabling the integration of domain knowledge
-          and complex structures into learning models.
-        </p>
-        <div class="tools">
-          <a class="tag" href="https://jax.readthedocs.io/en/latest/" target="_blank" rel="noopener">JAX</a>
-          <a class="tag" href="https://flax.readthedocs.io/en/latest/" target="_blank" rel="noopener">Flax</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">⚡</div>
-        <h3>Advanced Data Processing</h3>
-        <p>
-          Handling large-scale and complex datasets using state-of-the-art technologies, scaling pipelines
-          to very large-scale datasets.
-        </p>
-        <div class="tools">
-          <a class="tag" href="https://pola.rs" target="_blank" rel="noopener">Polars</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">⚗️</div>
-        <h3>Hybrid Modeling</h3>
-        <p>
-          Combining data-driven approaches with traditional simulations using differential programming
-          methods, leveraging the strengths of both for more accurate and reliable predictions.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">~</div>
-        <h3>Uncertainty Quantification</h3>
-        <p>
-          Developing techniques to assess and manage uncertainty in machine learning models, enhancing
-          their robustness and reliability in real-world deployments.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">〰</div>
-        <h3>Dynamical Systems</h3>
-        <p>
-          Developing methods for analyzing, modelling, and forecasting complex dynamical systems, with
-          applications in energy and environmental monitoring.
-        </p>
-        <div class="tools">
-          <a class="tag" href="https://docs.kidger.site/diffrax/" target="_blank" rel="noopener">Diffrax</a>
-          <a class="tag" href="https://optax.readthedocs.io/en/latest/" target="_blank" rel="noopener">Optax</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🔍</div>
-        <h3>Explainable AI (XAI)</h3>
-        <p>
-          Developing machine learning models that are transparent and interpretable, allowing users to
-          understand and trust the decisions made by these models.
-        </p>
-        <div class="tools">
-          <a class="tag" href="https://shap.readthedocs.io/en/latest/" target="_blank" rel="noopener">SHAP</a>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Philosophy -->
-  <div class="philosophy">
-    <div class="icon">🎯</div>
+<div class="strip">
+  <div class="wrap">
     <div>
-      <h3>Real-world impact first</h3>
-      <p>
-        We bridge the gap between cutting-edge ML research and industrial practice. Every project
-        we undertake is driven by the goal of delivering measurable, practical impact for our partners.
-      </p>
+      <div class="eyebrow">Funded by</div>
+      <p>Horizon Europe<span>/</span>SNSF<span>/</span>Innosuisse<span>/</span>HES-SO<span>/</span>Canton du Valais</p>
+    </div>
+    <div>
+      <div class="eyebrow">Working with</div>
+      <p>Infomaniak<span>/</span>Eskenazi<span>/</span>Genedata<span>/</span>WSL<span>/</span>Swiss Data Science Center</p>
     </div>
   </div>
+</div>
 
-    <!-- BEGIN:projects -->
-  <section class="db-section" id="projects">
-    <div class="section-label">Projects</div>
-    <h2>Research Projects</h2>
+<!-- ═══ Approach ═══ -->
+<section id="approach">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Approach</div></div>
+      <div>
+        <h2>Bridging research and practice</h2>
+        <p style="margin-top:12px">New machine learning methods rarely reach the field as they are: data is scarce,
+        stakes are high and decisions must be explained. Applied research closes that gap, and it is what we do.</p>
+      </div>
+    </div>
+    <ol class="bridge">
+      <li>
+        <span class="n">Academic research</span>
+        <h3>New methods</h3>
+        <p>Scientific ML, differentiable programming, Bayesian inference. Developed with universities and
+        research institutes, funded by the SNSF and Horizon Europe.</p>
+      </li>
+      <li class="us">
+        <span class="n">Applied research · SIMLab</span>
+        <h3>Adapted, combined, validated</h3>
+        <p>We fit methods to a partner’s data, physics and constraints, and test them against reality,
+        publishing what we learn along the way.</p>
+      </li>
+      <li>
+        <span class="n">Real-world applications</span>
+        <h3>Tools in use</h3>
+        <p>Models and software running at companies and public bodies, typically co-funded by Innosuisse,
+        the HES-SO or the Canton du Valais.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══ Matrix ═══ -->
+<section id="strategy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Strategy</div></div>
+      <div>
+        <h2>Where expertise meets domain</h2>
+        <p style="margin-top:12px">We build a small number of methods in depth and apply them across fields.
+        Each project sits where one of our areas of expertise meets one of our partners’ domains.
+        Select a cell to see its projects. Empty cells are open to new collaborations.</p>
+      </div>
+    </div>
+    <div class="matrix-scroll">
+    <!-- BEGIN:matrix -->
+      <table class="matrix" id="matrix">
+        <thead><tr><th scope="col"><span class="axis">Expertise ↓ · Domain →</span></th><th scope="col"><button class="hd" type="button" data-d="energy" data-label="Energy">Energy<small>hydropower, buildings</small></button></th><th scope="col"><button class="hd" type="button" data-d="environment" data-label="Ecology &amp; environment">Ecology &amp; environment<small>forests, water, hazards</small></button></th><th scope="col"><button class="hd" type="button" data-d="life-sciences" data-label="Life sciences">Life sciences<small>biochemistry, bioanalytics</small></button></th><th scope="col"><button class="hd" type="button" data-d="manufacturing" data-label="Manufacturing">Manufacturing<small>precision industry</small></button></th><th scope="col"><button class="hd" type="button" data-d="digital" data-label="Cybersecurity &amp; software">Cybersecurity &amp; software<small>digital sovereignty</small></button></th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><button class="hd" type="button" data-x="hybrid-ml" data-label="Hybrid &amp; scientific ML"><b>Hybrid &amp; scientific ML</b><span>Differentiable physical and process models, coupled with learnable components.</span></button></th><td tabindex="0" data-x="hybrid-ml" data-d="energy" aria-label="Hybrid &amp; scientific ML in Energy: GuardHEX, ML4HYDRO"><span class="pill" data-p="GuardHEX">GuardHEX</span><span class="pill" data-p="ML4HYDRO">ML4HYDRO</span></td><td tabindex="0" data-x="hybrid-ml" data-d="environment" aria-label="Hybrid &amp; scientific ML in Ecology &amp; environment: TrunX, JAXifer"><span class="pill" data-p="TrunX">TrunX</span><span class="pill done" data-p="JAXifer">JAXifer</span></td><td class="empty" data-x="hybrid-ml" data-d="life-sciences" title="Open to new collaborations"></td><td class="empty" data-x="hybrid-ml" data-d="manufacturing" title="Open to new collaborations"></td><td class="empty" data-x="hybrid-ml" data-d="digital" title="Open to new collaborations"></td></tr>
+        <tr><th scope="row"><button class="hd" type="button" data-x="uq" data-label="Uncertainty quantification"><b>Uncertainty quantification</b><span>Bayesian calibration and probabilistic forecasts that say how much to trust them.</span></button></th><td tabindex="0" data-x="uq" data-d="energy" aria-label="Uncertainty quantification in Energy: Integrates"><span class="pill" data-p="Integrates">Integrates</span></td><td tabindex="0" data-x="uq" data-d="environment" aria-label="Uncertainty quantification in Ecology &amp; environment: TrunX, JAXifer"><span class="pill" data-p="TrunX">TrunX</span><span class="pill done" data-p="JAXifer">JAXifer</span></td><td class="empty" data-x="uq" data-d="life-sciences" title="Open to new collaborations"></td><td class="empty" data-x="uq" data-d="manufacturing" title="Open to new collaborations"></td><td class="empty" data-x="uq" data-d="digital" title="Open to new collaborations"></td></tr>
+        <tr><th scope="row"><button class="hd" type="button" data-x="xai" data-label="Explainable AI"><b>Explainable AI</b><span>Models whose behaviour can be inspected and linked to known mechanisms.</span></button></th><td tabindex="0" data-x="xai" data-d="energy" aria-label="Explainable AI in Energy: GuardHEX"><span class="pill" data-p="GuardHEX">GuardHEX</span></td><td tabindex="0" data-x="xai" data-d="environment" aria-label="Explainable AI in Ecology &amp; environment: TrunX"><span class="pill" data-p="TrunX">TrunX</span></td><td tabindex="0" data-x="xai" data-d="life-sciences" aria-label="Explainable AI in Life sciences: AIM-MS"><span class="pill" data-p="AIM-MS">AIM-MS</span></td><td class="empty" data-x="xai" data-d="manufacturing" title="Open to new collaborations"></td><td class="empty" data-x="xai" data-d="digital" title="Open to new collaborations"></td></tr>
+        <tr><th scope="row"><button class="hd" type="button" data-x="computer-vision" data-label="Computer vision"><b>Computer vision</b><span>Measurement and inspection from images and 3D data.</span></button></th><td class="empty" data-x="computer-vision" data-d="energy" title="Open to new collaborations"></td><td class="empty" data-x="computer-vision" data-d="environment" title="Open to new collaborations"></td><td class="empty" data-x="computer-vision" data-d="life-sciences" title="Open to new collaborations"></td><td tabindex="0" data-x="computer-vision" data-d="manufacturing" aria-label="Computer vision in Manufacturing: CAPIA"><span class="pill" data-p="CAPIA">CAPIA</span></td><td class="empty" data-x="computer-vision" data-d="digital" title="Open to new collaborations"></td></tr>
+        <tr><th scope="row"><button class="hd" type="button" data-x="llm" data-label="Language models &amp; agents"><b>Language models &amp; agents</b><span>LLM assistants and agentic systems that run on partners’ own infrastructure.</span></button></th><td tabindex="0" data-x="llm" data-d="energy" aria-label="Language models &amp; agents in Energy: Integrates"><span class="pill" data-p="Integrates">Integrates</span></td><td class="empty" data-x="llm" data-d="environment" title="Open to new collaborations"></td><td tabindex="0" data-x="llm" data-d="life-sciences" aria-label="Language models &amp; agents in Life sciences: AIM-MS"><span class="pill" data-p="AIM-MS">AIM-MS</span></td><td class="empty" data-x="llm" data-d="manufacturing" title="Open to new collaborations"></td><td tabindex="0" data-x="llm" data-d="digital" aria-label="Language models &amp; agents in Cybersecurity &amp; software: AI4SWEng, Spear-phishing"><span class="pill" data-p="AI4SWEng">AI4SWEng</span><span class="pill" data-p="Spear-phishing">Spear-phishing</span></td></tr>
+        </tbody>
+      </table>
+    <!-- END:matrix -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Highlight ═══ -->
+<section class="highlight">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Result in focus · TrunX</div></div>
+      <div>
+        <h2>A forest growth model, rebuilt to be differentiable</h2>
+        <p style="margin-top:12px">We reimplemented the widely used 3-PG forest growth model in JAX. Gradients and GPU
+        execution turn calibrations that took a day into routine runs, and open the door to hybrid models that learn what the
+        process model misses.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div><b>≈4,878×</b><span>faster than the reference R implementation on large simulation batches</span></div>
+      <div><b>3 h</b><span>for gradient-based Bayesian calibration, down from 17 h (5.7× faster)</span></div>
+      <div><b>&lt; 15 s</b><span>to simulate 18,745 grid cells × 500 posterior parameter sets on one GPU</span></div>
+    </div>
+    <p class="more">Funded by the SNSF (Spark). Code: <a href="https://github.com/simlab-vs/trunx">github.com/simlab-vs/trunx</a></p>
+  </div>
+</section>
+
+<!-- ═══ Projects ═══ -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Projects</div></div>
+      <div>
+        <h2>Current and recent work</h2>
+        <p style="margin-top:12px">Every project pairs our methods with a partner’s domain expertise and data.</p>
+      </div>
+    </div>
+
+    <div class="filterbar" id="filterbar" hidden>
+      <span>Showing <b id="filterlabel"></b></span>
+      <button type="button" id="clearfilter">Show all projects</button>
+    </div>
+
     <div class="proj-list">
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>AI4SWEng – AI-Driven Software Engineering</h3>
-          <div class="badges"><span class="badge" style="background:#dbeafe;color:#1d4ed8">Horizon</span><span class="badge badge-status ongoing">ongoing</span></div>
+    <!-- BEGIN:projects -->
+      <article class="proj" data-d="digital" data-x="llm" data-p="AI4SWEng">
+        <div class="dom">Software engineering<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>AI4SWEng <small>AI-Driven Software Engineering</small></h3>
+          <p>European project on how language models and AI agents can support software engineering. SIMLab works on agentic infrastructure, such as agents that combine vision-language models with geographic information systems, and on execution tracing for post-mortem debugging.</p>
+          <div class="links"><a href="https://ai4sweng.eu/" target="_blank" rel="noopener">ai4sweng.eu ↗</a></div>
+          <div class="tags"><span>Language models &amp; agents</span></div>
         </div>
-        <div class="proj-meta"><span>2025–2028</span></div>
-        <p class="proj-desc">European research project investigating how large language models and AI agents can
-assist and automate software engineering tasks, from requirements analysis and code
-generation to testing and maintenance. SIMLab contributes expertise in hybrid modelling
-and uncertainty quantification for AI-assisted development pipelines.</p>
-        <a class="proj-link" href="https://ai4sweng.eu/" target="_blank" rel="noopener">Project website →</a>
-      </div>
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>CAPIA – AI-Based Cutting Tool Precision Control</h3>
-          <div class="badges"><span class="badge" style="background:#fef3c7;color:#92400e">Innosuisse</span><span class="badge badge-status ongoing">ongoing</span></div>
+        <dl><dt>Funding</dt><dd>Horizon Europe</dd><dt>Period</dt><dd>2025–2028</dd></dl>
+      </article>
+      <article class="proj" data-d="life-sciences" data-x="llm xai" data-p="AIM-MS">
+        <div class="dom">Life sciences<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>AIM-MS <small>AI-Driven LC-MS</small></h3>
+          <p>AI extensions to Genedata Expressionist that make LC-MS analysis of biopharmaceuticals, such as antibodies, reliable for non-expert users: a quality agent that judges and explains every run, a settings advisor, and a natural-language assistant.</p>
+          <div class="tags"><span>Language models &amp; agents</span><span>Explainable AI</span></div>
         </div>
-        <div class="proj-meta"><span>2026–2027</span> · <span class="partners">Eskenazi SA</span></div>
-        <p class="proj-desc">Contrôle Autonome de la Précision des outils de coupe par Intelligence Artificielle.
-Innosuisse project with Eskenazi SA developing real-time machine-learning models for
-in-process monitoring and automatic correction of cutting-tool precision, reducing scrap
-rates and improving surface quality in high-precision machining.</p>
-        <a class="proj-link" href="https://www.eskenazi.ch" target="_blank" rel="noopener">Project website →</a>
-      </div>
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>JAXifer – Groundwater Level Forecasting</h3>
-          <div class="badges"><span class="badge" style="background:#f3f4f6;color:#374151">Etat du Valais</span><span class="badge badge-status ongoing">ongoing</span></div>
+        <dl><dt>Funding</dt><dd>Innosuisse</dd><dt>Partner</dt><dd>Genedata</dd><dt>Period</dt><dd>2026–2029</dd></dl>
+      </article>
+      <article class="proj" data-d="manufacturing" data-x="computer-vision" data-p="CAPIA">
+        <div class="dom">Manufacturing<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>CAPIA <small>Cutting-Tool Inspection</small></h3>
+          <p>Contrôle Autonome de la Précision des outils de coupe par Intelligence Artificielle. Computer-vision metrology for the quality control of high-precision end mills: images are aligned with reference 3D meshes, features are extracted automatically and whole batches are analysed against the manufacturing catalogue.</p>
+          <div class="links"><a href="https://www.eskenazi.ch" target="_blank" rel="noopener">eskenazi.ch ↗</a></div>
+          <div class="tags"><span>Computer vision</span></div>
         </div>
-        <div class="proj-meta"><span>2023–2025</span></div>
-        <p class="proj-desc">A JAX-based framework for 5-day groundwater level prediction from meteorological and
-weather forecast data. Uses differentiable hybrid models combining physics-based priors
-with data-driven components, enabling uncertainty-aware forecasts at regional scale.</p>
-        <a class="proj-link" href="https://github.com/simlab-vs/jaxifer" target="_blank" rel="noopener">GitHub →</a>
-      </div>
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>ML4HYDRO – Machine Learning for Hydroelectric Turbine Simulations</h3>
-          <div class="badges"><span class="badge" style="background:#f3e8ff;color:#6b21a8">HES-SO</span><span class="badge badge-status ongoing">ongoing</span></div>
+        <dl><dt>Funding</dt><dd>Innosuisse</dd><dt>Partner</dt><dd>Eskenazi SA</dd><dt>Period</dt><dd>2026–2027</dd></dl>
+      </article>
+      <article class="proj" data-d="energy" data-x="hybrid-ml xai" data-p="GuardHEX">
+        <div class="dom">Hydropower<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>GuardHEX <small>Predictive Maintenance for Hydropower</small></h3>
+          <p>A graph-based thermal model whose physical parameters are learned from sensor data and tracked over time, to detect developing problems before they become critical and explain where they come from.</p>
+          <div class="tags"><span>Hybrid &amp; scientific ML</span><span>Explainable AI</span></div>
         </div>
-        <div class="proj-meta"><span>2026</span></div>
-        <p class="proj-desc">Domain-informed machine learning for the simulation of hydroelectric turbines. The
-project develops physics-constrained surrogate models that accurately replicate
-high-fidelity CFD simulations at a fraction of the computational cost, enabling rapid
-turbine optimisation and digital-twin applications for Swiss hydropower operators.</p>
-        
-      </div>
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>Sovereign Spearphishing Detection</h3>
-          <div class="badges"><span class="badge" style="background:#fef3c7;color:#92400e">Innosuisse</span><span class="badge badge-status ongoing">ongoing</span></div>
+        <dl></dl>
+      </article>
+      <article class="proj" data-d="energy" data-x="uq llm" data-p="Integrates">
+        <div class="dom">Buildings &amp; energy<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>Integrates <small>Digital Twins for Renovation</small></h3>
+          <p>Digital tools based on Building Information Modelling and digital twins to plan and assess sustainable building renovation. SIMLab contributes uncertainty quantification for energy-use forecasts and a natural-language assistant.</p>
+          <div class="tags"><span>Uncertainty quantification</span><span>Language models &amp; agents</span></div>
         </div>
-        <div class="proj-meta"><span>2026–2027</span> · <span class="partners">Infomaniak</span></div>
-        <p class="proj-desc">Innosuisse project with Infomaniak developing a sovereign, open-source solution for
-automated spearphishing detection. The system combines large language models with
-behavioural analysis to identify highly targeted email attacks without relying on
-third-party cloud infrastructure, addressing privacy and data-sovereignty requirements
-for Swiss organisations.</p>
-        
-      </div>
-      <div class="proj-card">
-        <div class="proj-header">
-          <h3>TrunX – Domain-Informed Tree Growth and Mortality Modelling</h3>
-          <div class="badges"><span class="badge" style="background:#d1fae5;color:#065f46">SNSF</span><span class="badge badge-status ongoing">ongoing</span></div>
+        <dl></dl>
+      </article>
+      <article class="proj" data-d="energy" data-x="hybrid-ml" data-p="ML4HYDRO">
+        <div class="dom">Hydropower<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>ML4HYDRO <small>Stress and Fatigue in Hydro Turbines</small></h3>
+          <p>Physics-informed deep learning to describe stress and predict fatigue in hydroelectric turbines across all operating regimes, using strain, pressure, vibration and acoustic measurements from the Z’Mutt variable-speed pump-turbine.</p>
+          <div class="tags"><span>Hybrid &amp; scientific ML</span></div>
         </div>
-        <div class="proj-meta"><span>2026</span></div>
-        <p class="proj-desc">SNSF Spark project developing domain-informed system-dynamics models of tree growth and
-mortality under changing climatic conditions. Combines differentiable mechanistic
-representations of carbon allocation and hydraulic failure with observational data to
-produce interpretable, uncertainty-aware forecasts of forest dynamics.</p>
-        <a class="proj-link" href="https://github.com/simlab-vs/trunx" target="_blank" rel="noopener">GitHub →</a>
-      </div>
-    </div>
-  </section>
+        <dl><dt>Funding</dt><dd>HES-SO</dd><dt>Period</dt><dd>2026–2027</dd></dl>
+      </article>
+      <article class="proj" data-d="digital" data-x="llm" data-p="Spear-phishing">
+        <div class="dom">Cybersecurity<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>Sovereign Spear-Phishing Detection</h3>
+          <p>An open-source system that detects highly targeted email attacks by combining large language models with behavioural analysis, without relying on third-party cloud infrastructure, for organisations that need to keep their data in Switzerland.</p>
+          <div class="tags"><span>Language models &amp; agents</span></div>
+        </div>
+        <dl><dt>Funding</dt><dd>Innosuisse</dd><dt>Partner</dt><dd>Infomaniak</dd><dt>Period</dt><dd>2026–2027</dd></dl>
+      </article>
+      <article class="proj" data-d="environment" data-x="hybrid-ml uq xai" data-p="TrunX">
+        <div class="dom">Ecology &amp; environment<span class="status live">Ongoing</span></div>
+        <div>
+          <h3>TrunX <small>Forest Growth and Mortality</small></h3>
+          <p>A differentiable, hybrid version of the 3-PG forest growth model. Bayesian calibration and learnable components capture what the process model misses, such as the effect of nitrogen and sulphur deposition on growth.</p>
+          <div class="links"><a href="https://github.com/simlab-vs/trunx" target="_blank" rel="noopener">GitHub ↗</a></div>
+          <div class="tags"><span>Hybrid &amp; scientific ML</span><span>Uncertainty quantification</span><span>Explainable AI</span></div>
+        </div>
+        <dl><dt>Funding</dt><dd>SNSF Spark</dd><dt>Period</dt><dd>2026</dd></dl>
+      </article>
+      <article class="proj done" data-d="environment" data-x="hybrid-ml uq" data-p="JAXifer">
+        <div class="dom">Natural hazards<span class="status">Completed</span></div>
+        <div>
+          <h3>JAXifer <small>Groundwater Level Forecasting</small></h3>
+          <p>Forecasts of groundwater levels in the Rhône plain, 5 to 20 days ahead, to anticipate rises during floods and heavy rain and to protect buildings and polluted sites. A JAX-based framework of differentiable hybrid models, tested on historical data in a feasibility study with the cantonal service SDANA.</p>
+          <div class="links"><a href="https://github.com/simlab-vs/jaxifer" target="_blank" rel="noopener">GitHub ↗</a></div>
+          <div class="tags"><span>Hybrid &amp; scientific ML</span><span>Uncertainty quantification</span></div>
+        </div>
+        <dl><dt>Funding</dt><dd>Canton du Valais</dd><dt>Period</dt><dd>2023–2026</dd></dl>
+      </article>
     <!-- END:projects -->
+    </div>
+  </div>
+</section>
 
-    <!-- BEGIN:collaborators -->
-  <section class="db-section" id="team">
-    <div class="section-label">People</div>
-    <h2>Team</h2>
-    <div class="collab-grid">
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/1404483460349bbf8ed2f55cfcee2c64?s=200&d=mp" alt="GM" />
-        <div class="collab-body">
-          <h3><a href="https://gregorymermoud.ch" target="_blank" rel="noopener">Prof. Dr. Gregory Mermoud</a></h3>
-          <div class="collab-interests"><span class="interest-tag">Hybrid Modeling</span><span class="interest-tag">Differential Programming</span><span class="interest-tag">Uncertainty Quantification</span><span class="interest-tag">Dynamical Systems</span></div>
-          <div class="collab-subtitle">Director</div>
-          <p class="collab-bio">Gregory Mermoud is a professor at HES-SO Valais-Wallis and director of SIMLab. His research focuses on the intersection of physics-based modeling and machine learning, with an emphasis on developing interpretable and uncertainty-aware models for real-world engineering problems.</p>
-          <div class="collab-links"><a class="collab-link" href="https://gregorymermoud.ch" target="_blank" rel="noopener">Website →</a>&ensp;·&ensp;<a class="collab-link" href="https://scholar.google.com/citations?hl=en&amp;user=HzVpPHwAAAAJ" target="_blank" rel="noopener">Portfolio →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/7ef2a43f068a454ae23fab6f156f6b26?s=200&d=mp" alt="CT" />
-        <div class="collab-body">
-          <h3><a href="https://cedrictravelletti.github.io/" target="_blank" rel="noopener">Dr. Cedric Travelletti</a></h3>
-          <div class="collab-interests"><span class="interest-tag">Bayesian Machine Learning</span><span class="interest-tag">Physics-inspired ML</span><span class="interest-tag">Uncertainty Quantification</span><span class="interest-tag">Differentiable Programming</span></div>
-          <div class="collab-subtitle">Principal Scientist</div>
-          <p class="collab-bio">Cedric Travelletti is a principal scientist at SIMLab, leading applied machine learning projects for industrial applications. His research focuses on Bayesian machine learning, bridging physics-based models with uncertainty quantification.</p>
-          <div class="collab-links"><a class="collab-link" href="https://cedrictravelletti.github.io/" target="_blank" rel="noopener">Website →</a>&ensp;·&ensp;<a class="collab-link" href="https://scholar.google.com/citations?user=zvkbeqYAAAAJ&amp;hl=fr" target="_blank" rel="noopener">Portfolio →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/92e4f311a9403e027f54a26c88434194?s=200&d=mp" alt="GM" />
-        <div class="collab-body">
-          <h3>Dr. Glory Mary Givi</h3>
-          <div class="collab-interests"><span class="interest-tag">Machine Learning</span><span class="interest-tag">Explainable AI</span><span class="interest-tag">Scientific Computing</span><span class="interest-tag">Dynamical Systems</span></div>
-          <div class="collab-subtitle">Post doctoral researcher</div>
-          <p class="collab-bio">Glory is a postdoctoral researcher developing domain-informed machine learning models to predict tree growth and mortality under changing climatic conditions. Her work integrates ecological, physiological, and remote sensing data within differentiable modeling frameworks to capture complex, non-linear interactions between climate stressors and forest ecosystems.</p>
-          <div class="collab-links"><a class="collab-link" href="https://scholar.google.com/citations?user=ujG151oAAAAJ&amp;hl=en" target="_blank" rel="noopener">Portfolio →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/c12f3f4cc84869eece32ecd88d54a0d9?s=200&d=mp" alt="MG" />
-        <div class="collab-body">
-          <h3><a href="https://gillioz.github.io/" target="_blank" rel="noopener">Dr. Marc Gillioz</a></h3>
-          <div class="collab-interests"><span class="interest-tag">Physics-Informed ML</span><span class="interest-tag">Time Series</span><span class="interest-tag">Industrial Applications</span></div>
-          <div class="collab-subtitle">Senior scientist</div>
-          <p class="collab-bio">Marc is a senior scientist applying machine learning solutions to problems that involve physics. His background is in high-energy physics, with a stint in software engineering. At the HES-SO, he has worked mainly on electrical grids and hydroelectric power production.</p>
-          <div class="collab-links"><a class="collab-link" href="https://gillioz.github.io/" target="_blank" rel="noopener">Website →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/53f0f2a281f7b52a95434be912019135?s=200&d=mp" alt="AV" />
-        <div class="collab-body">
-          <h3>Alexandre Veuthey</h3>
-          <div class="collab-interests"><span class="interest-tag">Machine Learning</span><span class="interest-tag">Computer Vision</span><span class="interest-tag">Computer Graphics</span></div>
-          <div class="collab-subtitle">Research Engineer</div>
-          <p class="collab-bio">Alexandre Veuthey is a research engineer whose work at HES-SO and SIMLab focuses on the practical applications of Machine Learning for Computer Vision, particularly at the intersection of the 2D and 3D vision modalities. His prior experience in an industrial context enables data-driven solutions for vision tools based on cameras and other sensors.</p>
-          
-        </div>
-      </div>
-      <div class="collab-card">
-        <div class="collab-avatar">MR</div>
-        <div class="collab-body">
-          <h3>Marta Rende</h3>
-          
-          <div class="collab-subtitle">Assistant</div>
-          
-          
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/ddc70699c7c2f1b05b3ea69ff0b10836?s=200&d=mp" alt="FR" />
-        <div class="collab-body">
-          <h3>Dr. Francesco Rubbo</h3>
-          <div class="collab-interests"><span class="interest-tag">Applied ML</span><span class="interest-tag">ML for Cell Biology</span><span class="interest-tag">Representation Learning</span><span class="interest-tag">Hierarchical Modeling</span></div>
-          <div class="collab-subtitle">Scientific Collaborator</div>
-          
-          <div class="collab-links"><a class="collab-link" href="https://scholar.google.com/citations?hl=en&amp;user=iPfDBYkAAAAJ" target="_blank" rel="noopener">Portfolio →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/1ee41740c3713060def27a649cdd7550?s=200&d=mp" alt="AT" />
-        <div class="collab-body">
-          <h3>Ambrus Tóth</h3>
-          <div class="collab-interests"><span class="interest-tag">Programming Language Design (memory safety)</span><span class="interest-tag">Compilers</span><span class="interest-tag">Tool Development.</span></div>
-          <div class="collab-subtitle">Research Assistant</div>
-          
-          <div class="collab-links"><a class="collab-link" href="https://scholar.google.com/citations?hl=en&amp;user=ap5D9IUAAAAJ" target="_blank" rel="noopener">Portfolio →</a></div>
-        </div>
-      </div>
-      <div class="collab-card">
-        <img class="collab-photo" src="https://www.gravatar.com/avatar/a2170c5a7e006bac1419b7a7ef6be632?s=200&d=mp" alt="LT" />
-        <div class="collab-body">
-          <h3>Dr. Lucien Troillet</h3>
-          <div class="collab-interests"><span class="interest-tag">ML techniques for environmental issues</span></div>
-          <div class="collab-subtitle">Scientific Collaborator</div>
-          <p class="collab-bio">Lucien is a researcher focusing on using ML techniques to environmental problems. His Master is in Environmental Science and his PhD is in AI applied to games. He has also worked in Medical Information Science. In HES-SO, Lucien first worked for the Sustainable Energy Territory Team before joining the SIMLab team in August 2026.</p>
-          
-        </div>
+<!-- ═══ Audiences ═══ -->
+<section id="work-with-us">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Work with us</div></div>
+      <div>
+        <h2>Ways to get involved</h2>
+        <p style="margin-top:12px">Whether you have a problem, a dataset, a research idea or a story, here is where to start.</p>
       </div>
     </div>
-  </section>
-    <!-- END:collaborators -->
+    <div class="aud">
+      <article>
+        <div class="eyebrow">Industry</div>
+        <h3>Turn your data into a working model</h3>
+        <p>We run feasibility studies and multi-year applied projects, typically co-funded by Innosuisse, and deliver
+        tools that run on your infrastructure.</p>
+        <ul><li>Feasibility studies</li><li>Innosuisse projects</li><li>AI training for teams</li></ul>
+        <a class="go" href="mailto:gregory.mermoud@hevs.ch?subject=Industry%20collaboration">Discuss a project →</a>
+      </article>
+      <article>
+        <div class="eyebrow">Academic partners</div>
+        <h3>Build the methods together</h3>
+        <p>We collaborate on European, SNSF and HES-SO projects in scientific machine learning, differentiable modelling
+        and uncertainty quantification.</p>
+        <ul><li>Horizon Europe consortia</li><li>SNSF proposals</li><li>Joint publications</li></ul>
+        <a class="go" href="mailto:gregory.mermoud@hevs.ch?subject=Research%20collaboration">Propose a collaboration →</a>
+      </article>
+      <article>
+        <div class="eyebrow">Students</div>
+        <h3>Work on real problems</h3>
+        <p>Bachelor and Master theses, semester projects and assistant positions within our projects, open to students
+        from all ISC majors.</p>
+        <ul class="majors">
+          <li><i style="background:var(--isc-data)"></i>Data Engineering</li>
+          <li><i style="background:var(--isc-sw)"></i>Software Engineering</li>
+          <li><i style="background:var(--isc-sec)"></i>Cybersecurity</li>
+          <li><i style="background:var(--isc-emb)"></i>Embedded Systems</li>
+          <li><i style="background:var(--isc-net)"></i>Networks &amp; Systems</li>
+        </ul>
+        <a class="go" href="#team">Talk to a supervisor →</a>
+      </article>
+      <article>
+        <div class="eyebrow">Media &amp; institutions</div>
+        <h3>Expertise on AI in practice</h3>
+        <p>We comment on trustworthy AI, AI for climate and natural hazards, and digital sovereignty, and support public
+        bodies with data-driven studies.</p>
+        <ul><li>Expert commentary</li><li>Public-sector studies</li><li>Talks and outreach</li></ul>
+        <a class="go" href="mailto:gregory.mermoud@hevs.ch?subject=Media%20enquiry">Get in touch →</a>
+      </article>
+    </div>
+  </div>
+</section>
 
-    <!-- BEGIN:alumni -->
-  <section class="db-section" id="alumni">
-    <div class="section-label">People</div>
-    <h2>Alumni</h2>
-    <ul class="alumni-list">
-<li><a href="https://dionosmani.vercel.app/" target="_blank" rel="noopener">Dion Osmani</a></li>
-<li><a href="https://www.linkedin.com/in/hiten-goel-003599250/" target="_blank" rel="noopener">Hiten Goel</a></li>
+<!-- ═══ Publications ═══ -->
+<section id="publications">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Publications</div></div>
+      <div><h2>Selected publications</h2></div>
+    </div>
+    <ul class="pubs">
+      <li>
+        <div class="yr">2026 · Under review</div>
+        <div>
+          <div class="t">Drivers of tree growth across Europe: an explainable AI analysis of tree- and site-level influences</div>
+          <div class="a"><b>G. Mermoud</b>, <b>G. M. Givi</b>, R. Lüthi, V. Trotsiuk, N. Potočić, T. G. M. Sanders, B. De Vos, A. Gessler, S. Hunziker</div>
+          <div class="v">Ecological Informatics</div>
+        </div>
+      </li>
+      <li>
+        <div class="yr">2026 · In preparation</div>
+        <div>
+          <div class="t">A JAX implementation of the 3-PG model for accelerated calibration and gradient-based optimization</div>
+          <div class="a">SIMLab, TrunX project</div>
+        </div>
+      </li>
     </ul>
-  </section>
+  </div>
+</section>
+
+<!-- ═══ Team ═══ -->
+<section id="team">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Team</div></div>
+      <div>
+        <h2>People</h2>
+        <p style="margin-top:12px">Physicists, statisticians, computer scientists and engineers, with experience in both academia and industry.</p>
+      </div>
+    </div>
+    <div class="team">
+    <!-- BEGIN:collaborators -->
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/1404483460349bbf8ed2f55cfcee2c64?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://gregorymermoud.ch" target="_blank" rel="noopener">Prof. Dr. Grégory Mermoud</a></h3>
+        <p>Professor &amp; Director</p>
+        <details><summary>About</summary><p class="int">Hybrid Modeling, Differential Programming, Uncertainty Quantification, Dynamical Systems</p><div class="bio"><p>Gregory Mermoud is a professor at HES-SO Valais-Wallis and director of SIMLab. His research focuses on the intersection of physics-based modeling and machine learning, with an emphasis on developing interpretable and uncertainty-aware models for real-world engineering problems.</p></div><p class="lnk"><a href="https://gregorymermoud.ch" target="_blank" rel="noopener">Website</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=HzVpPHwAAAAJ" target="_blank" rel="noopener">Publications</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/7ef2a43f068a454ae23fab6f156f6b26?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://cedrictravelletti.github.io/" target="_blank" rel="noopener">Dr. Cédric Travelletti</a></h3>
+        <p>Principal Scientist</p>
+        <details><summary>About</summary><p class="int">Bayesian Machine Learning, Physics-inspired ML, Uncertainty Quantification, Differentiable Programming</p><div class="bio"><p>Cedric Travelletti is a principal scientist at SIMLab, leading applied machine learning projects for industrial applications. His research focuses on Bayesian machine learning, bridging physics-based models with uncertainty quantification.</p></div><p class="lnk"><a href="https://cedrictravelletti.github.io/" target="_blank" rel="noopener">Website</a> · <a href="https://scholar.google.com/citations?user=zvkbeqYAAAAJ&amp;hl=fr" target="_blank" rel="noopener">Publications</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/92e4f311a9403e027f54a26c88434194?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://scholar.google.com/citations?user=ujG151oAAAAJ&amp;hl=en" target="_blank" rel="noopener">Dr. Glory Mary Givi</a></h3>
+        <p>Postdoctoral Researcher</p>
+        <details><summary>About</summary><p class="int">Machine Learning, Explainable AI, Scientific Computing, Dynamical Systems</p><div class="bio"><p>Glory is a postdoctoral researcher developing domain-informed machine learning models to predict tree growth and mortality under changing climatic conditions. Her work integrates ecological, physiological, and remote sensing data within differentiable modeling frameworks to capture complex, non-linear interactions between climate stressors and forest ecosystems.</p></div><p class="lnk"><a href="https://scholar.google.com/citations?user=ujG151oAAAAJ&amp;hl=en" target="_blank" rel="noopener">Publications</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/c12f3f4cc84869eece32ecd88d54a0d9?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://gillioz.github.io/" target="_blank" rel="noopener">Dr. Marc Gillioz</a></h3>
+        <p>Senior Scientist</p>
+        <details><summary>About</summary><p class="int">Physics-Informed ML, Time Series, Industrial Applications</p><div class="bio"><p>Marc is a senior scientist applying machine learning solutions to problems that involve physics. His background is in high-energy physics, with a stint in software engineering. At the HES-SO, he has worked mainly on electrical grids and hydroelectric power production.</p></div><p class="lnk"><a href="https://gillioz.github.io/" target="_blank" rel="noopener">Website</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/53f0f2a281f7b52a95434be912019135?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3>Alexandre Veuthey</h3>
+        <p>Research Engineer</p>
+        <details><summary>About</summary><p class="int">Machine Learning, Computer Vision, Computer Graphics</p><div class="bio"><p>Alexandre Veuthey is a research engineer whose work at HES-SO and SIMLab focuses on the practical applications of Machine Learning for Computer Vision, particularly at the intersection of the 2D and 3D vision modalities. His prior experience in an industrial context enables data-driven solutions for vision tools based on cameras and other sensors.</p></div></details>
+      </div>
+      <div class="person">
+        <div class="ph" aria-hidden="true">MR</div>
+        <h3>Marta Rende</h3>
+        <p>Research Assistant</p>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/ddc70699c7c2f1b05b3ea69ff0b10836?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://scholar.google.com/citations?hl=en&amp;user=iPfDBYkAAAAJ" target="_blank" rel="noopener">Dr. Francesco Rubbo</a></h3>
+        <p>Senior Scientist</p>
+        <details><summary>About</summary><p class="int">Applied ML, ML for Cell Biology, Representation Learning, Hierarchical Modeling</p><p class="lnk"><a href="https://scholar.google.com/citations?hl=en&amp;user=iPfDBYkAAAAJ" target="_blank" rel="noopener">Publications</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/1ee41740c3713060def27a649cdd7550?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3><a href="https://scholar.google.com/citations?hl=en&amp;user=ap5D9IUAAAAJ" target="_blank" rel="noopener">Ambrus Tóth</a></h3>
+        <p>Research Assistant</p>
+        <details><summary>About</summary><p class="int">Programming Language Design (memory safety), Compilers, Tool Development</p><p class="lnk"><a href="https://scholar.google.com/citations?hl=en&amp;user=ap5D9IUAAAAJ" target="_blank" rel="noopener">Publications</a></p></details>
+      </div>
+      <div class="person">
+        <img src="https://www.gravatar.com/avatar/a2170c5a7e006bac1419b7a7ef6be632?s=400&amp;d=mp" alt="" loading="lazy" />
+        <h3>Dr. Lucien Troillet</h3>
+        <p>Scientist</p>
+        <details><summary>About</summary><p class="int">ML techniques for environmental issues</p><div class="bio"><p>Lucien is a researcher focusing on using ML techniques to environmental problems. His Master is in Environmental Science and his PhD is in AI applied to games. He has also worked in Medical Information Science. In HES-SO, Lucien first worked for the Sustainable Energy Territory Team before joining the SIMLab team in August 2026.</p></div></details>
+      </div>
+      <div class="person">
+        <div class="ph" aria-hidden="true">LC</div>
+        <h3>Loïc Christen</h3>
+        <p>Research Assistant</p>
+      </div>
+    <!-- END:collaborators -->
+    </div>
+    <!-- BEGIN:alumni -->
+    <p class="alumni">Alumni: <a href="https://dionosmani.vercel.app/" target="_blank" rel="noopener">Dion Osmani</a>, <a href="https://www.linkedin.com/in/hiten-goel-003599250/" target="_blank" rel="noopener">Hiten Goel</a></p>
     <!-- END:alumni -->
+  </div>
+</section>
 
-</main>
-
+<!-- ═══ Footer ═══ -->
 <footer>
-  <p>
-    &copy; <span id="year"></span> SIMLab &mdash;
-    <a href="https://www.hevs.ch" target="_blank" rel="noopener">HES-SO Valais</a>
-    &middot;
-    <a href="https://github.com/simlab-vs" target="_blank" rel="noopener">GitHub</a>
-  </p>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Let’s talk.</h2>
+        <p>Prof. Dr. Grégory Mermoud, Director<br />
+        <a href="mailto:gregory.mermoud@hevs.ch">gregory.mermoud@hevs.ch</a></p>
+      </div>
+      <div>
+        <div class="eyebrow">Address</div>
+        <p>HES-SO Valais-Wallis<br />School of Engineering (HEI)<br />Institute of Informatics<br />Rue de l’Industrie 23<br />1950 Sion, Switzerland</p>
+      </div>
+      <div>
+        <div class="eyebrow">Elsewhere</div>
+        <ul>
+          <li><a href="https://github.com/simlab-vs">GitHub</a></li>
+          <li><a href="https://scholar.google.com/citations?hl=en&user=HzVpPHwAAAAJ">Google Scholar</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#team">Team</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="logos">
+      <img src="assets/logo-hevs.svg" alt="HES-SO Valais-Wallis" />
+      <img src="https://raw.githubusercontent.com/ISC-HEI/isc-logos/main/black/ISC%20Logo%20inline%20black%20v3%20-%20150px.png" alt="ISC – Informatique et systèmes de communication" />
+      <span class="legal">© 2026 SIMLab · HES-SO Valais-Wallis</span>
+    </div>
+  </div>
 </footer>
 
 <script>
-  document.getElementById("year").textContent = new Date().getFullYear();
-</script>
+  /* Strategy matrix and project rows are generated by build.py; this only adds interactivity. */
+  const m = document.getElementById('matrix');
+  const rows = [...document.querySelectorAll('.proj')];
+  const bar = document.getElementById('filterbar');
+  const labelOf = (attr, key) => m.querySelector(`button.hd[data-${attr}="${key}"]`)?.dataset.label;
 
+  // Hovering a project highlights it everywhere it appears
+  m.addEventListener('mouseover', e => {
+    const pill = e.target.closest('.pill');
+    m.querySelectorAll('.pill').forEach(x => x.classList.toggle('hl', !!pill && x.dataset.p === pill.dataset.p));
+  });
+  m.addEventListener('mouseleave', () => m.querySelectorAll('.pill').forEach(x => x.classList.remove('hl')));
+
+  // Filtering: by cell, by row (expertise) or by column (domain)
+  function applyFilter(x, d) {
+    rows.forEach(r => r.hidden = (x && !r.dataset.x.split(' ').includes(x)) || (d && !r.dataset.d.split(' ').includes(d)));
+    m.querySelectorAll('td').forEach(td => {
+      const match = (!x || td.dataset.x === x) && (!d || td.dataset.d === d);
+      td.classList.toggle('on', !!(x || d) && match && !td.classList.contains('empty'));
+      td.classList.toggle('dim', !!(x || d) && !match);
+    });
+    bar.hidden = !(x || d);
+    document.getElementById('filterlabel').textContent =
+      [x && labelOf('x', x), d && labelOf('d', d)].filter(Boolean).join(' × ');
+  }
+  function pick(x, d) { applyFilter(x, d); document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }); }
+  m.addEventListener('click', e => {
+    const hd = e.target.closest('button.hd');
+    if (hd) return pick(hd.dataset.x, hd.dataset.d);
+    const td = e.target.closest('td:not(.empty)');
+    if (td) pick(td.dataset.x, td.dataset.d);
+  });
+  m.addEventListener('keydown', e => {
+    const td = e.target.closest('td:not(.empty)');
+    if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td.dataset.x, td.dataset.d); }
+  });
+  document.getElementById('clearfilter').addEventListener('click', () => applyFilter());
+</script>
 </body>
 </html>
