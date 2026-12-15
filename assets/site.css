@@ -1,13 +1,19 @@
 /* SIMLab site styles – shared by index.html and the generated news pages */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 :root {
-  --ink: #12171f;
-  --text: #2a313c;
-  --muted: #646d7a;
-  --faint: #9aa1ab;
-  --line: #e5e7eb;
-  --wash: #f6f7f8;
-  --accent: #123c4d;        /* deep petrol, carried over from the current banner */
-  --accent-soft: #e8eff1;
+  --display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ink: #1b2758;           /* navy */
+  --text: #2c3557;
+  --muted: #5d6583;
+  --faint: #8d94ad;
+  --line: #e3e6ee;
+  --wash: #f5f7fa;
+  --teal: #2f95bd;          /* brand teal: large type and decoration only (3.4:1 on white) */
+  --accent: #1c7499;        /* darker teal for links and small text (5.2:1 on white) */
+  --accent-soft: #e7f3f8;
+  --on-dark: #e3e7f3;
+  --on-dark-muted: #aeb7d6;
+  --on-dark-label: #7fc4df;
   /* ISC majors – official colours */
   --isc-emb: rgb(152,199,191);
   --isc-sec: rgb(226,171,186);
@@ -33,8 +39,8 @@ img { display: block; max-width: 100%; }
   backdrop-filter: saturate(180%) blur(10px); border-bottom: 1px solid var(--line);
 }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.nav .brand { text-decoration: none; font-size: 20px; letter-spacing: .02em; color: var(--faint); font-weight: 400; display: flex; align-items: baseline; }
-.nav .brand b { color: var(--accent); font-weight: 700; }
+.nav .brand { font-family: var(--display); text-decoration: none; font-size: 20px; letter-spacing: .02em; color: var(--faint); font-weight: 400; display: flex; align-items: baseline; }
+.nav .brand b { color: var(--teal); font-weight: 700; }
 .nav .brand span { font-size: 12px; color: var(--muted); letter-spacing: 0; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
 @media (max-width: 600px) { .nav .brand span { display: none; } }
 .nav ul { display: flex; gap: 28px; list-style: none; font-size: 14px; }
@@ -46,8 +52,8 @@ img { display: block; max-width: 100%; }
 .eyebrow {
   font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
 }
-h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; font-weight: 600; }
-h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.06; }
+h1, h2, h3 { font-family: var(--display); color: var(--ink); letter-spacing: -0.02em; font-weight: 600; }
+h1 { font-weight: 700; font-size: clamp(36px, 5.2vw, 60px); line-height: 1.06; }
 h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
 h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
 .lead { font-size: 19px; color: var(--muted); max-width: 640px; }
@@ -61,7 +67,7 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .hero { padding: 112px 0 88px; border-top: 0; }
 .hero .eyebrow { margin-bottom: 28px; }
 .hero h1 { max-width: 900px; margin-bottom: 28px; }
-.hero h1 em { font-style: normal; color: var(--accent); }
+.hero h1 em { font-style: normal; color: var(--teal); }
 .hero .actions { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
 .btn {
   display: inline-block; padding: 12px 20px; font-size: 15px; font-weight: 500; text-decoration: none;
@@ -73,7 +79,7 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 88px; border-top: 1px solid var(--line); }
 .facts div { padding: 24px 24px 0 0; }
-.facts b { display: block; font-size: 34px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.facts b { font-family: var(--display); display: block; font-size: 34px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .facts span { font-size: 14px; color: var(--muted); }
 
 .strip { padding: 28px 0; background: var(--wash); border-top: 1px solid var(--line); }
@@ -94,10 +100,10 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .bridge .n { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; }
 .bridge h3 { margin-bottom: 10px; }
 .bridge p { font-size: 15px; color: var(--muted); }
-.bridge li.us { background: var(--accent); border-color: var(--accent); }
-.bridge li.us .n { color: #8fb0ba; }
+.bridge li.us { background: var(--ink); border-color: var(--ink); }
+.bridge li.us .n { color: var(--on-dark-label); }
 .bridge li.us h3 { color: #fff; }
-.bridge li.us p { color: #c5d7dc; }
+.bridge li.us p { color: var(--on-dark-muted); }
 
 /* ── Strategy matrix ── */
 .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -129,15 +135,15 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .pill.done { background: #fff; color: var(--muted); border: 1px solid var(--line); }
 
 /* ── Highlight ── */
-.highlight { background: var(--accent); color: #dfe9ec; border-top: 0; }
+.highlight { background: var(--ink); color: var(--on-dark); border-top: 0; }
 .highlight h2 { color: #fff; max-width: 560px; }
-.highlight .sec-head p { color: #a9c2ca; }
-.highlight .eyebrow { color: #8fb0ba; }
+.highlight .sec-head p { color: var(--on-dark-muted); }
+.highlight .eyebrow { color: var(--on-dark-label); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(255,255,255,.2); }
 .stats div { padding: 28px 28px 0 0; }
-.stats b { display: block; font-size: clamp(40px, 5vw, 56px); font-weight: 600; color: #fff; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.stats span { font-size: 15px; color: #a9c2ca; display: block; margin-top: 8px; max-width: 280px; }
-.highlight .more { margin-top: 48px; font-size: 14px; color: #a9c2ca; }
+.stats b { font-family: var(--display); display: block; font-size: clamp(40px, 5vw, 56px); font-weight: 600; color: #fff; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 15px; color: var(--on-dark-muted); display: block; margin-top: 8px; max-width: 280px; }
+.highlight .more { margin-top: 48px; font-size: 14px; color: var(--on-dark-muted); }
 .highlight .more a { color: #fff; }
 
 /* ── Projects ── */
