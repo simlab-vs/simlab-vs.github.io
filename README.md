@@ -81,9 +81,6 @@ application domains (columns). Each project appears in every cell where one of i
 A misspelled value stops the build with a message listing the allowed values. To add
 or rename a row or column, edit `EXPERTISE` or `DOMAINS` at the top of `build.py`.
 
-The key figures at the top of the page (active projects, funding bodies, team size)
-are computed from these files too.
-
 ---
 
 ### Team members — `data/team/`

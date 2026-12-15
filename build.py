@@ -14,7 +14,6 @@ Projects are placed on the strategy matrix (expertise × domain) through their
 EXPERTISE below; an unknown value stops the build with a helpful message.
 
 Markers expected in index.html:
-    <!-- BEGIN:stats -->          key figures in the hero
     <!-- BEGIN:matrix -->         strategy matrix (table rows)
     <!-- BEGIN:projects -->       project list
     <!-- BEGIN:collaborators -->  team grid
@@ -297,20 +296,6 @@ def _render_bio(text: str) -> str:
 
 
 # ── Renderers ─────────────────────────────────────────────────────────────────
-
-def _funder_key(funding: str) -> str:
-    return funding.lower().split()[0] if funding else ""
-
-
-def render_stats(projects: list[Project], team: list[Collaborator]) -> str:
-    active = sum(not p.completed for p in projects)
-    funders = len({_funder_key(p.funding) for p in projects if p.funding})
-    return f"""\
-      <div><b>{active}</b><span>active research projects</span></div>
-      <div><b>{funders}</b><span>funding bodies, from Horizon Europe to the Canton du Valais</span></div>
-      <div><b>{len(team)}</b><span>researchers and engineers</span></div>
-      <div><b>Sion</b><span>School of Engineering, Institute of Informatics</span></div>"""
-
 
 def render_matrix(projects: list[Project]) -> str:
     head = ['<th scope="col"><span class="axis">Expertise ↓ · Domain →</span></th>']
@@ -823,7 +808,6 @@ def main() -> None:
         fetch_hevs_photos(team)
 
     sections = {
-        "stats": render_stats(projects, team),
         "matrix": render_matrix(projects),
         "projects": render_projects(projects),
         "collaborators": render_collaborators(team),

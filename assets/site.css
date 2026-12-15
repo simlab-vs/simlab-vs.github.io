@@ -77,16 +77,13 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
 .btn:not(.primary):hover { background: var(--wash); }
 
-.facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 88px; border-top: 1px solid var(--line); }
-.facts div { padding: 24px 24px 0 0; }
-.facts b { font-family: var(--display); display: block; font-size: 34px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.facts span { font-size: 14px; color: var(--muted); }
-
-.strip { padding: 28px 0; background: var(--wash); border-top: 1px solid var(--line); }
-.strip .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; font-size: 14px; }
-.strip .eyebrow { margin-bottom: 6px; }
-.strip p { color: var(--ink); }
-.strip p span { color: var(--faint); margin: 0 8px; }
+.funders { padding: 36px 0; border-top: 1px solid var(--line); }
+.funders .eyebrow { margin-bottom: 20px; }
+.funders ul { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 28px 40px; flex-wrap: wrap; }
+.funders img { height: 38px; width: auto; }
+.funders img.wordmark { height: 28px; }
+.funders img.padded { height: 46px; }
+.funders img.tall { height: 76px; }
 
 /* ── Approach: translational bridge ── */
 .bridge { list-style: none; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: stretch; }
@@ -241,7 +238,6 @@ footer .legal { margin-left: auto; font-size: 12px; color: var(--faint); }
   .bridge { grid-template-columns: 1fr; }
   .bridge li + li { border-left: 1px solid var(--line); border-top: 0; }
   .bridge li:not(:last-child)::after { content: "↓"; right: auto; left: 28px; top: auto; bottom: -13px; transform: none; }
-  .facts { grid-template-columns: 1fr 1fr; }
   .team { grid-template-columns: repeat(3, 1fr); }
   .proj { grid-template-columns: 1fr; gap: 10px; }
   .proj dl { grid-template-columns: auto 1fr; }
@@ -251,7 +247,8 @@ footer .legal { margin-left: auto; font-size: 12px; color: var(--faint); }
 @media (max-width: 600px) {
   section { padding: 64px 0; }
   .hero { padding: 64px 0 56px; }
-  .aud, .stats, .strip .wrap { grid-template-columns: 1fr; }
+  .aud, .stats { grid-template-columns: 1fr; }
+  .funders ul { justify-content: flex-start; }
   .team { grid-template-columns: 1fr 1fr; }
   footer .logos { flex-wrap: wrap; }
   footer .legal { margin-left: 0; width: 100%; }
