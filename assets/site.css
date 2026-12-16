@@ -127,7 +127,8 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .matrix th, .matrix td { border: 1px solid var(--line); vertical-align: top; text-align: left; }
 .matrix thead th { padding: 14px 14px 12px; font-size: 14px; font-weight: 600; color: var(--ink); border-top: 0; vertical-align: bottom; }
 .matrix thead th:first-child { width: 25%; border-left: 0; }
-.matrix thead th small { display: block; font-weight: 400; color: var(--faint); font-size: 12px; margin-top: 2px; }
+.matrix thead th:not(:first-child) { vertical-align: top; }
+.matrix thead th svg { display: block; width: 30px; height: 30px; color: var(--teal); margin-bottom: 10px; }
 .matrix thead th:last-child, .matrix td:last-child { border-right: 0; }
 .matrix tbody th { padding: 16px 16px 16px 0; border-left: 0; font-weight: 400; }
 .matrix tbody th b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-bottom: 4px; }

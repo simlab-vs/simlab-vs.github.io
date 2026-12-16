@@ -56,7 +56,8 @@ SITE_URL = "https://simlab-vs.ch"
 
 
 # ── Strategy axes ────────────────────────────────────────────────────────────
-# key → (label, one-line description). The order here is the order on the site.
+# Expertise: key → (label, one-line description). Domains: key → label, with an
+# icon in assets/icons/<key>.svg. The order here is the order on the site.
 
 EXPERTISE: dict[str, tuple[str, str]] = {
     "hybrid-ml":       ("Hybrid & scientific ML",
@@ -71,13 +72,14 @@ EXPERTISE: dict[str, tuple[str, str]] = {
                         "LLM assistants and agentic systems that run on partners’ own infrastructure."),
 }
 
-DOMAINS: dict[str, tuple[str, str]] = {
-    "energy":        ("Energy", "hydropower, buildings"),
-    "environment":   ("Ecology & environment", "forests, water, hazards"),
-    "life-sciences": ("Life sciences", "biochemistry, bioanalytics"),
-    "manufacturing": ("Manufacturing", "precision industry"),
-    "digital":       ("Cybersecurity & software", "digital sovereignty"),
+DOMAINS: dict[str, str] = {
+    "energy":        "Energy",
+    "environment":   "Ecology & environment",
+    "life-sciences": "Life sciences",
+    "manufacturing": "Manufacturing",
+    "digital":       "Cybersecurity & software",
 }
+ICON_DIR = Path("assets/icons")
 
 
 # ── Data models ──────────────────────────────────────────────────────────────
@@ -297,12 +299,18 @@ def _render_bio(text: str) -> str:
 
 # ── Renderers ─────────────────────────────────────────────────────────────────
 
+def inline_icon(key: str) -> str:
+    svg = (ICON_DIR / f"{key}.svg").read_text(encoding="utf-8")
+    svg = svg.replace("<svg ", '<svg aria-hidden="true" focusable="false" ', 1)
+    return " ".join(svg.split())
+
+
 def render_matrix(projects: list[Project]) -> str:
     head = ['<th scope="col"><span class="axis">Expertise ↓ · Domain →</span></th>']
-    for dk, (name, sub) in DOMAINS.items():
+    for dk, name in DOMAINS.items():
         head.append(
             f'<th scope="col"><button class="hd" type="button" data-d="{dk}" data-label="{esc(name)}">'
-            f'{esc(name)}<small>{esc(sub)}</small></button></th>'
+            f'{inline_icon(dk)}{esc(name)}</button></th>'
         )
     rows = []
     for xk, (xname, xdesc) in EXPERTISE.items():
@@ -310,7 +318,7 @@ def render_matrix(projects: list[Project]) -> str:
             f'<th scope="row"><button class="hd" type="button" data-x="{xk}" data-label="{esc(xname)}">'
             f'<b>{esc(xname)}</b><span>{esc(xdesc)}</span></button></th>'
         ]
-        for dk, (dname, _) in DOMAINS.items():
+        for dk, dname in DOMAINS.items():
             here = [p for p in projects if xk in p.expertise and dk in p.domains]
             if not here:
                 cells.append(f'<td class="empty" data-x="{xk}" data-d="{dk}" title="Open to new collaborations"></td>')
@@ -335,7 +343,7 @@ def render_projects(projects: list[Project]) -> str:
         return "<p>No projects found.</p>"
     out = []
     for p in projects:
-        sector = p.sector or (DOMAINS[p.domains[0]][0] if p.domains else "")
+        sector = p.sector or (DOMAINS[p.domains[0]] if p.domains else "")
         status = (
             '<span class="status">Completed</span>' if p.completed
             else '<span class="status live">Ongoing</span>' if p.status else ""
