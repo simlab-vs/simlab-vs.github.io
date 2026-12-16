@@ -11,6 +11,7 @@
   --teal: #2f95bd;          /* brand teal: large type and decoration only (3.4:1 on white) */
   --accent: #1c7499;        /* darker teal for links and small text (5.2:1 on white) */
   --accent-soft: #e7f3f8;
+  --ink-soft: #e1e6f1;
   --on-dark: #e3e7f3;
   --on-dark-muted: #aeb7d6;
   --on-dark-label: #7fc4df;
@@ -85,22 +86,40 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .funders img.padded { height: 46px; }
 .funders img.tall { height: 76px; }
 
-/* ── Approach: translational bridge ── */
-.bridge { list-style: none; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: stretch; }
-.bridge li { padding: 28px 28px 32px; border: 1px solid var(--line); position: relative; }
-.bridge li + li { border-left: 0; }
-.bridge li:not(:last-child)::after {
-  content: "→"; position: absolute; right: -13px; top: 50%; transform: translateY(-50%); z-index: 1;
-  width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid var(--line);
-  display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted);
+/* ── Approach: translational AI diagram ── */
+.approach-diagram { display: block; width: 100%; height: auto; font-family: var(--display); }
+.approach-diagram .ad-research { fill: var(--ink-soft); }
+.approach-diagram .ad-economy { fill: var(--accent-soft); }
+.approach-diagram text { fill: var(--ink); font-size: 18px; }
+.approach-diagram .ad-title { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.approach-diagram .ad-teal { fill: var(--teal); }
+.approach-diagram .ad-large { font-size: 21px; }
+.approach-diagram .ad-curve-label { font-size: 18px; font-style: italic; }
+.approach-diagram .ad-gap-label { font-size: 30px; font-weight: 700; }
+.approach-diagram .ad-mission { fill: var(--teal); font-size: 24px; }
+.approach-diagram .ad-frontier { fill: none; stroke: var(--ink); stroke-width: 3; }
+.approach-diagram .ad-dashed { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 7; }
+.approach-diagram .ad-push path { stroke: var(--ink); stroke-width: 1.6; }
+.approach-diagram .ad-gap { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.approach-diagram marker path { fill: var(--ink); }
+.approach-diagram #ad-head path { fill: var(--teal); }
+.approach-diagram .ad-hatch { fill: url(#ad-hatch); }
+.approach-diagram #ad-hatch line { stroke: var(--teal); stroke-width: 3.5; }
+.approach-diagram .ad-transfer { fill: none; stroke: var(--teal); stroke-width: 7; stroke-linecap: round; }
+.approach-diagram .ad-flag rect { fill: #e32f28; }
+.approach-diagram .ad-flag path { fill: #fff; }
+.approach-diagram .ad-hub circle { fill: var(--teal); }
+.approach-diagram .ad-hub text { fill: #fff; font-size: 30px; font-weight: 700; }
+.approach-diagram .ad-head-icon path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.approach-diagram .ad-head-icon circle { fill: #fff; }
+.approach-diagram .ad-sector g path, .approach-diagram .ad-sector g ellipse { fill: none; stroke: var(--teal); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.approach-diagram .ad-sector g circle { fill: var(--teal); }
+.approach-diagram .ad-sector .ad-knock { fill: var(--accent-soft); }
+.approach-diagram .ad-sector text { fill: var(--accent); font-size: 17px; font-weight: 600; }
+@media (max-width: 760px) {
+  .approach-figure { overflow-x: auto; margin-right: -24px; padding-bottom: 8px; }
+  .approach-diagram { min-width: 760px; }
 }
-.bridge .n { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; }
-.bridge h3 { margin-bottom: 10px; }
-.bridge p { font-size: 15px; color: var(--muted); }
-.bridge li.us { background: var(--ink); border-color: var(--ink); }
-.bridge li.us .n { color: var(--on-dark-label); }
-.bridge li.us h3 { color: #fff; }
-.bridge li.us p { color: var(--on-dark-muted); }
 
 /* ── Strategy matrix ── */
 .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -235,9 +254,6 @@ footer .legal { margin-left: auto; font-size: 12px; color: var(--faint); }
   .nav ul li:not(:last-child) { display: none; }
   .sec-head { grid-template-columns: 1fr; gap: 16px; }
   .aud { grid-template-columns: 1fr 1fr; }
-  .bridge { grid-template-columns: 1fr; }
-  .bridge li + li { border-left: 1px solid var(--line); border-top: 0; }
-  .bridge li:not(:last-child)::after { content: "↓"; right: auto; left: 28px; top: auto; bottom: -13px; transform: none; }
   .team { grid-template-columns: repeat(3, 1fr); }
   .proj { grid-template-columns: 1fr; gap: 10px; }
   .proj dl { grid-template-columns: auto 1fr; }
