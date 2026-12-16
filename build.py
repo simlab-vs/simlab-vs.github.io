@@ -60,24 +60,24 @@ SITE_URL = "https://simlab-vs.ch"
 # icon in assets/icons/<key>.svg. The order here is the order on the site.
 
 EXPERTISE: dict[str, tuple[str, str]] = {
-    "hybrid-ml":       ("Hybrid & scientific ML",
-                        "Differentiable physical and process models, coupled with learnable components."),
+    "hybrid-ml":       ("AI × Science & Engineering",
+                        "Advanced data and AI methods for science & engineering."),
     "uq":              ("Uncertainty quantification",
-                        "Bayesian calibration and probabilistic forecasts that say how much to trust them."),
+                        "Making models know what they don't know."),
     "xai":             ("Explainable AI",
-                        "Models whose behaviour can be inspected and linked to known mechanisms."),
-    "computer-vision": ("Computer vision",
-                        "Measurement and inspection from images and 3D data."),
+                        "Models that humans understand."),
+    "computer-vision": ("Multimodal AI",
+                        "Predict and decide from data produced by any kind of sensors."),
     "llm":             ("Language models & agents",
-                        "LLM assistants and agentic systems that run on partners’ own infrastructure."),
+                        "Agentic systems that can be trusted."),
 }
 
 DOMAINS: dict[str, str] = {
-    "energy":        "Energy",
-    "environment":   "Ecology & environment",
-    "life-sciences": "Life sciences",
-    "manufacturing": "Manufacturing",
-    "digital":       "Cybersecurity & software",
+    "energy":        "Energy & Hydropower",
+    "environment":   "Environment & Natural hazards",
+    "life-sciences": "Life sciences & Chemistry",
+    "manufacturing": "Manufacturing & Industry",
+    "digital":       "Cybersecurity & Defense",
 }
 ICON_DIR = Path("assets/icons")
 

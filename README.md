@@ -62,20 +62,20 @@ as a bold acronym followed by the subtitle.
 application domains (columns). Each project appears in every cell where one of its
 `expertise` values meets one of its `domain` values. Allowed values:
 
-| `domain`        | Column                   |
-|-----------------|--------------------------|
-| `energy`        | Energy                   |
-| `environment`   | Ecology & environment    |
-| `life-sciences` | Life sciences            |
-| `manufacturing` | Manufacturing            |
-| `digital`       | Cybersecurity & software |
+| `domain`        | Column                        |
+|-----------------|-------------------------------|
+| `energy`        | Energy & Hydropower           |
+| `environment`   | Environment & Natural hazards |
+| `life-sciences` | Life sciences & Chemistry     |
+| `manufacturing` | Manufacturing & Industry      |
+| `digital`       | Cybersecurity & Defense       |
 
 | `expertise`       | Row                        |
 |-------------------|----------------------------|
-| `hybrid-ml`       | Hybrid & scientific ML     |
+| `hybrid-ml`       | AI × Science & Engineering |
 | `uq`              | Uncertainty quantification |
 | `xai`             | Explainable AI             |
-| `computer-vision` | Computer vision            |
+| `computer-vision` | Multimodal AI              |
 | `llm`             | Language models & agents   |
 
 A misspelled value stops the build with a message listing the allowed values. To add
@@ -137,7 +137,7 @@ headings (`##`), lists, links, **bold**, images.
 ```markdown
 ## Title of the post
 author:  Jane Doe
-tags:    Explainable AI, Ecology & environment
+tags:    Explainable AI, Environment & Natural hazards
 image:   assets/news/cover.jpg   # optional cover image, put the file in assets/news/
 summary: One or two sentences, shown in lists, on the home page and in link previews.
 
