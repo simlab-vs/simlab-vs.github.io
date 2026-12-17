@@ -5,7 +5,7 @@ period: 2026–2027
 partners: Infomaniak
 status: ongoing
 domain: digital
-expertise: llm
+expertise: llm, xai
 sector: Cybersecurity
 
 An open-source system that detects highly targeted email attacks by combining large language

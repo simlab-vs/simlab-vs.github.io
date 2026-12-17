@@ -5,7 +5,7 @@ partners: Eskenazi SA
 website: https://www.eskenazi.ch
 status: ongoing
 domain: manufacturing
-expertise: computer-vision
+expertise: hybrid-ml, computer-vision
 
 Contrôle Autonome de la Précision des outils de coupe par Intelligence Artificielle.
 Computer-vision metrology for the quality control of high-precision end mills: images are
