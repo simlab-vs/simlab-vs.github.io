@@ -1,7 +1,6 @@
 ## TrunX – Forest Growth and Mortality
 funding: SNSF Spark
 period: 2026
-github: https://github.com/simlab-vs/trunx
 status: ongoing
 domain: environment
 expertise: hybrid-ml, uq, xai
