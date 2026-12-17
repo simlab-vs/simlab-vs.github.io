@@ -1,0 +1,90 @@
+name: Deploy branch preview
+
+# Builds every branch except main and publishes it to the preview repository
+# simlab-vs/simlab-preview, one folder per branch:
+#   https://simlab-vs.ch/simlab-preview/<branch>/
+# The live site (main → simlab-vs.ch) is never touched.
+#
+# One-time setup (see README, "Previewing a branch"):
+#   1. Create the repo simlab-vs/simlab-preview with a README, and enable
+#      GitHub Pages on it (Deploy from a branch: main, / (root)).
+#   2. Generate an SSH key pair; add the public key to simlab-vs/simlab-preview
+#      as a deploy key with write access.
+#   3. Add the private key to this repo as the Actions secret PREVIEW_DEPLOY_KEY.
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PREVIEW_REPO: simlab-vs/simlab-preview
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build site
+        run: uv run build.py --fetch-photos
+
+      - name: Assemble preview
+        env:
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Folder name: branch name with anything but letters, digits, - and _ replaced
+          SLUG=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9_-' '-')
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+          mkdir -p out
+          cp index.html out/
+          cp -r assets news out/
+          # Keep previews out of search engines and label every page clearly
+          for f in $(find out -name '*.html'); do
+            sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex, nofollow" />|' "$f"
+            sed -i "s|<body>|<body>\n<div style=\"background:#fff4c2;color:#5b4a00;font:13px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center\">Preview of branch <b>${SLUG}</b> (${SHA::7}). Not the live site: <a href=\"https://simlab-vs.ch\">simlab-vs.ch</a></div>|" "$f"
+          done
+
+      - name: Publish to preview repository
+        env:
+          DEPLOY_KEY: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::warning::PREVIEW_DEPLOY_KEY is not set; skipping preview deployment."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/preview_key
+          chmod 600 ~/.ssh/preview_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/preview_key -o IdentitiesOnly=yes"
+
+          git clone --depth 1 "git@github.com:${PREVIEW_REPO}.git" preview
+          cd preview
+          # Never claim the production domain from the preview repo
+          rm -f CNAME
+          printf 'User-agent: *\nDisallow: /\n' > robots.txt
+          rm -rf "./${SLUG}"
+          cp -r ../out "./${SLUG}"
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "No changes to publish."; exit 0; }
+          git commit -m "preview: ${SLUG} @ ${SHA::7}"
+          git push origin HEAD
+
+      - name: Summary
+        run: |
+          echo "Preview: https://simlab-vs.ch/simlab-preview/${SLUG}/ (allow a minute for Pages to update)" >> "$GITHUB_STEP_SUMMARY"

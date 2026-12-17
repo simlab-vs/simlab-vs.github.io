@@ -6,6 +6,7 @@ on:
     paths:
       - "data/**.md"
       - "assets/team/**"
+      - "pyproject.toml"
       - "build.py"
 
 jobs:
@@ -21,15 +22,16 @@ jobs:
 
       - uses: astral-sh/setup-uv@v5
 
-      - name: Regenerate index.html
-        run: uv run build.py
+      - name: Regenerate index.html (and fetch missing portraits from hevs.ch)
+        run: uv run build.py --fetch-photos
 
-      - name: Commit updated index.html
+      - name: Commit updated index.html, news/ and portraits
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git diff --quiet index.html || (
-            git add index.html &&
+          git add index.html news
+          if [ -d assets/team ]; then git add assets/team; fi
+          git diff --cached --quiet || (
             git commit -m "chore: rebuild index.html [skip ci]" &&
             git push
           )

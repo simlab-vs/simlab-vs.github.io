@@ -1,9 +1,14 @@
 ## JAXifer – Groundwater Level Forecasting
-funding: Etat du Valais
-period: 2023–2025
+funding: Canton du Valais
+period: 2023–2026
 github: https://github.com/simlab-vs/jaxifer
-status: ongoing
+partners: SDANA
+status: completed
+domain: environment
+expertise: hybrid-ml, uq
+sector: Natural hazards
 
-A JAX-based framework for 5-day groundwater level prediction from meteorological and
-weather forecast data. Uses differentiable hybrid models combining physics-based priors
-with data-driven components, enabling uncertainty-aware forecasts at regional scale.
+Forecasts of groundwater levels in the Rhône plain, 5 to 20 days ahead, to anticipate rises
+during floods and heavy rain and to protect buildings and polluted sites. A JAX-based
+framework of differentiable hybrid models, tested on historical data in a feasibility study
+with the cantonal service SDANA.

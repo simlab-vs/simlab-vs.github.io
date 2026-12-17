@@ -1,5 +1,6 @@
 ## Glory Mary Givi
-role: Post doctoral researcher
+role: Postdoctoral Researcher
+hevs: https://www.hevs.ch/en/collaborateurs/givi-215072
 title: Dr.
 email: <glorymary.givi@hevs.ch>
 portfolio: https://scholar.google.com/citations?user=ujG151oAAAAJ&hl=en

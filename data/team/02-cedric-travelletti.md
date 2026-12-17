@@ -1,5 +1,6 @@
-## Cedric Travelletti
+## Cédric Travelletti
 role: Principal Scientist
+hevs: https://www.hevs.ch/en/collaborateurs/travelletti-214707
 title: Dr.
 email: <cedric.travelletti@hevs.ch>
 website: <https://cedrictravelletti.github.io/>
