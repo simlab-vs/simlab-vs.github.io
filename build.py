@@ -456,29 +456,38 @@ def render_collaborators(team: list[Collaborator]) -> str:
         name_html = (
             f'<a href="{esc(link)}" target="_blank" rel="noopener">{esc(display)}</a>' if link else esc(display)
         )
-        detail = []
+        side = []
         if c.interests:
-            detail.append(f'<p class="int">{esc(", ".join(t.strip().rstrip(".") for t in c.interests.split(",") if t.strip()))}</p>')
-        bio = _render_bio(c.bio)
-        if bio:
-            detail.append(f'<div class="bio">{bio}</div>')
+            interests = ", ".join(t.strip().rstrip(".") for t in c.interests.split(",") if t.strip())
+            side.append(f'<p class="int">{esc(interests)}</p>')
         links = []
         if c.website:
-            links.append(f'<a href="{esc(c.website)}" target="_blank" rel="noopener">Website</a>')
+            links.append(f'<li><a href="{esc(c.website)}" target="_blank" rel="noopener">Website</a></li>')
         if c.portfolio:
-            links.append(f'<a href="{esc(c.portfolio)}" target="_blank" rel="noopener">Publications</a>')
+            links.append(f'<li><a href="{esc(c.portfolio)}" target="_blank" rel="noopener">Publications</a></li>')
         if c.hevs:
-            links.append(f'<a href="{esc(c.hevs)}" target="_blank" rel="noopener">HES-SO profile</a>')
+            links.append(f'<li><a href="{esc(c.hevs)}" target="_blank" rel="noopener">HES-SO profile</a></li>')
         if links:
-            detail.append(f'<p class="lnk">{" · ".join(links)}</p>')
-        more = (
-            f'\n        <details><summary>About</summary>{"".join(detail)}</details>' if detail else ""
-        )
-        out.append(f"""\
+            side.append(f'<ul class="lnk">{"".join(links)}</ul>')
+        bio = _render_bio(c.bio)
+        if not (side or bio):
+            out.append(f"""\
       <div class="person">
         {_avatar(c)}
         <h3>{name_html}</h3>
-        <p>{esc(c.role)}</p>{more}
+        <p>{esc(c.role)}</p>
+      </div>""")
+            continue
+        panel_id = f"bio-{c.slug}"
+        out.append(f"""\
+      <div class="person">
+        <button type="button" class="pic" aria-expanded="false" aria-controls="{panel_id}" aria-label="About {esc(c.name)}">{_avatar(c)}</button>
+        <h3>{name_html}</h3>
+        <p>{esc(c.role)}</p>
+      </div>
+      <div class="person-bio" id="{panel_id}" hidden>
+        <div class="side"><h4>{esc(display)}</h4>{"".join(side)}</div>
+        <div class="bio">{bio}</div>
       </div>""")
     return "\n".join(out)
 
