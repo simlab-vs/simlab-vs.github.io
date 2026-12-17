@@ -92,6 +92,13 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .funders img.padded { height: 46px; }
 .funders img.tall { height: 76px; }
 
+.partners { padding: 36px 0; border-top: 1px solid var(--line); }
+.partners .eyebrow { margin-bottom: 20px; }
+.partners ul { list-style: none; display: flex; align-items: center; gap: 28px 64px; flex-wrap: wrap; }
+.partners img { display: block; height: 40px; width: auto; }
+.partners img.tall { height: 54px; }
+.partners img.wide { height: 28px; }
+
 /* ── Approach: translational AI diagram ── */
 .approach-diagram { display: block; width: 100%; height: auto; font-family: var(--display); }
 .approach-diagram .ad-research { fill: var(--ink-soft); }
