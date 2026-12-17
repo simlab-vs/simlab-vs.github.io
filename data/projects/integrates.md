@@ -1,4 +1,4 @@
-## Integrates – Digital Twins for Renovation
+## INTEGRATES – Digital Twins for Renovation
 status: ongoing
 domain: energy
 expertise: uq, llm
