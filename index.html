@@ -206,18 +206,20 @@
     <div class="sec-head">
       <div><div class="eyebrow">Result in focus · TrunX</div></div>
       <div>
-        <h2>A forest growth model, rebuilt to be differentiable</h2>
-        <p style="margin-top:12px">We reimplemented the widely used 3-PG forest growth model in JAX. Gradients and GPU
-        execution turn calibrations that took a day into routine runs, and open the door to hybrid models that learn what the
-        process model misses.</p>
+        <h2>A forest growth model, rebuilt to be massively parallel and differentiable</h2>
+        <p style="margin-top:12px">TrunX reimplements the widely used 3-PG forest growth model in JAX, with results
+        numerically consistent with the reference R package. Gradients make Bayesian calibration with gradient-informed
+        samplers possible, and GPU execution turns country-wide uncertainty runs into seconds of compute.</p>
       </div>
     </div>
     <div class="stats">
-      <div><b>≈4,878×</b><span>faster than the reference R implementation on large simulation batches</span></div>
-      <div><b>3 h</b><span>for gradient-based Bayesian calibration, down from 17 h (5.7× faster)</span></div>
-      <div><b>&lt; 15 s</b><span>to simulate 18,745 grid cells × 500 posterior parameter sets on one GPU</span></div>
+      <div><b>≈4,878×</b><span>faster than the reference R implementation for 100,000 runs on one GPU</span></div>
+      <div><b>3 h</b><span>for Bayesian calibration with the gradient-informed NUTS sampler, down from 17 h without gradients</span></div>
+      <div><b>&lt; 15 s</b><span>to simulate 18,745 grid cells across Switzerland × 500 posterior parameter sets on one GPU, previously about an hour on a 50-process cluster</span></div>
     </div>
-    <p class="more">Funded by the SNSF (Spark). Code: <a href="https://github.com/simlab-vs/trunx">github.com/simlab-vs/trunx</a></p>
+    <p class="more">G. M. Givi, C. Travelletti, G. Mermoud, <a href="https://arxiv.org/abs/2609.02557">“TrunX: A massively parallel,
+    differentiable implementation of the 3-PG forest growth model in JAX”</a>, arXiv:2609.02557, 2026.<br />
+    Funded by the SNSF (Spark). Code archive: <a href="https://doi.org/10.5281/zenodo.22097261">doi:10.5281/zenodo.22097261</a></p>
   </div>
 </section>
 
@@ -432,10 +434,11 @@
         </div>
       </li>
       <li>
-        <div class="yr">2026 · In preparation</div>
+        <div class="yr">2026 · Preprint</div>
         <div>
-          <div class="t">A JAX implementation of the 3-PG model for accelerated calibration and gradient-based optimization</div>
-          <div class="a">SIMLab, TrunX project</div>
+          <div class="t">TrunX: A massively parallel, differentiable implementation of the 3-PG forest growth model in JAX</div>
+          <div class="a"><b>G. M. Givi</b>, <b>C. Travelletti</b>, <b>G. Mermoud</b></div>
+          <div class="v">arXiv:2609.02557 · <a href="https://arxiv.org/abs/2609.02557">arXiv ↗</a></div>
         </div>
       </li>
     </ul>
