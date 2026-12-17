@@ -96,7 +96,7 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .approach-diagram .ad-large { font-size: 21px; }
 .approach-diagram .ad-curve-label { font-size: 18px; font-style: italic; }
 .approach-diagram .ad-gap-label { font-size: 30px; font-weight: 700; }
-.approach-diagram .ad-mission { fill: var(--teal); font-size: 24px; }
+.approach-diagram .ad-mission { fill: var(--teal); font-size: 28px; }
 .approach-diagram .ad-frontier { fill: none; stroke: var(--ink); stroke-width: 3; }
 .approach-diagram .ad-dashed { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 7; }
 .approach-diagram .ad-push path { stroke: var(--ink); stroke-width: 1.6; }
@@ -110,15 +110,14 @@ section { padding: 96px 0; border-top: 1px solid var(--line); }
 .approach-diagram .ad-flag path { fill: #fff; }
 .approach-diagram .ad-hub circle { fill: var(--teal); }
 .approach-diagram .ad-hub text { fill: #fff; font-size: 30px; font-weight: 700; }
-.approach-diagram .ad-head-icon path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.approach-diagram .ad-head-icon circle { fill: #fff; }
+.approach-diagram .ad-head-icon { fill: #fff; }
 .approach-diagram .ad-sector g path, .approach-diagram .ad-sector g ellipse { fill: none; stroke: var(--teal); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .approach-diagram .ad-sector g circle { fill: var(--teal); }
 .approach-diagram .ad-sector .ad-knock { fill: var(--accent-soft); }
 .approach-diagram .ad-sector text { fill: var(--accent); font-size: 17px; font-weight: 600; }
 @media (max-width: 760px) {
   .approach-figure { overflow-x: auto; margin-right: -24px; padding-bottom: 8px; }
-  .approach-diagram { min-width: 760px; }
+  .approach-diagram { min-width: 800px; }
 }
 
 /* ── Strategy matrix ── */
