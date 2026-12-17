@@ -359,7 +359,7 @@ def render_projects(projects: list[Project]) -> str:
         tags = "".join(f"<span>{esc(EXPERTISE[k][0])}</span>" for k in p.expertise)
         tags_html = f'\n          <div class="tags">{tags}</div>' if tags else ""
         meta = []
-        for label, value in (("Funding", p.funding), ("Partner", p.partners), ("Period", p.period)):
+        for label, value in (("Funding", p.funding), ("Partners" if "," in p.partners else "Partner", p.partners), ("Period", p.period)):
             if value:
                 meta.append(f"<dt>{label}</dt><dd>{esc(value)}</dd>")
         desc = f"\n          <p>{esc(p.description)}</p>" if p.description else ""

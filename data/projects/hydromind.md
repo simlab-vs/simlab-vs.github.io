@@ -1,5 +1,6 @@
 ## HydroMind – Hybrid Surrogates for Hydraulic Machines
 funding: OFEN
+partners: Hydro Alps Lab, Hydro Exploitation, Alpiq
 status: ongoing
 domain: energy
 expertise: hybrid-ml

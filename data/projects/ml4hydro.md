@@ -1,6 +1,7 @@
 ## ML4HYDRO – Stress and Fatigue in Hydro Turbines
 funding: HES-SO
 period: 2026–2027
+partners: Hydro Alps Lab
 status: ongoing
 domain: energy
 expertise: hybrid-ml

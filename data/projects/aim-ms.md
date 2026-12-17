@@ -1,7 +1,7 @@
 ## AIM-MS – AI-Driven LC-MS
 funding: Innosuisse
 period: 2026–2029
-partners: Genedata
+partners: Genedata, Sasa Miladinovic
 status: ongoing
 domain: life-sciences
 expertise: hybrid-ml, llm, xai

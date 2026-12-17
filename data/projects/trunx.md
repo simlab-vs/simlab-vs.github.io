@@ -1,6 +1,7 @@
 ## TrunX – Forest Growth and Mortality
 funding: SNSF Spark
 period: 2026
+partners: WSL
 status: ongoing
 domain: environment
 expertise: hybrid-ml, uq, xai

@@ -1,4 +1,5 @@
 ## INTEGRATES – Digital Twins for Renovation
+funding: Horizon Europe
 status: ongoing
 domain: energy
 expertise: uq, llm

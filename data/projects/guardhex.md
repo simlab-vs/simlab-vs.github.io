@@ -1,4 +1,5 @@
 ## GuardHEX – Predictive Maintenance for Hydropower
+partners: Hydro Exploitation
 status: ongoing
 domain: energy
 expertise: hybrid-ml, xai

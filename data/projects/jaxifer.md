@@ -2,6 +2,7 @@
 funding: Canton du Valais
 period: 2023–2026
 github: https://github.com/simlab-vs/jaxifer
+partners: SDANA
 status: completed
 domain: environment
 expertise: hybrid-ml, uq
