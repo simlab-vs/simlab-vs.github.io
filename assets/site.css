@@ -326,6 +326,17 @@ footer .legal { margin-left: auto; font-size: 12px; color: var(--faint); }
 .news-list li { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); }
 .news-list li:last-child { border-bottom: 1px solid var(--line); }
 .news-list .when { font-size: 13px; color: var(--muted); }
+.blog-feature { border: 1px solid var(--line); border-left: 4px solid var(--teal); padding: 28px 32px; margin-bottom: 48px; background: var(--wash); }
+.blog-feature .kicker { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.blog-feature h3 { font-size: 24px; max-width: 820px; }
+.blog-feature h3 a { text-decoration: none; }
+.blog-feature h3 a:hover { color: var(--accent); }
+.blog-feature > p:not(.news-more) { font-size: 16px; color: var(--muted); margin-top: 10px; max-width: 820px; }
+.blog-feature .news-more { margin-top: 18px; }
+.pdf-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+.pdf-link::before { content: "↓ "; }
+.pdf-link:hover { text-decoration: underline; }
+.news-list .news-more { margin-top: 12px; }
 .news-list p { font-size: 15px; color: var(--muted); margin-top: 6px; max-width: 680px; }
 .news-tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; }
 .news-tags span { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }

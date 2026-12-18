@@ -35,8 +35,11 @@ jobs:
 
       - uses: astral-sh/setup-uv@v5
 
+      - name: Install Pango and fonts for the PDF white papers
+        run: sudo apt-get update -q && sudo apt-get install -y -q libpango-1.0-0 libpangoft2-1.0-0 fonts-inter
+
       - name: Build site
-        run: uv run build.py --fetch-photos
+        run: uv run --group pdf build.py --fetch-photos
 
       - name: Assemble preview
         env:
@@ -48,7 +51,7 @@ jobs:
           echo "SLUG=$SLUG" >> "$GITHUB_ENV"
           mkdir -p out
           cp index.html out/
-          cp -r assets news out/
+          cp -r assets news blog out/
           # Keep previews out of search engines and label every page clearly
           for f in $(find out -name '*.html'); do
             sed -i 's|<head>|<head>\n  <meta name="robots" content="noindex, nofollow" />|' "$f"

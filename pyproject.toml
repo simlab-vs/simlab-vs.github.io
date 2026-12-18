@@ -6,3 +6,8 @@ requires-python = ">=3.9"
 dependencies = [
     "markdown>=3.5",
 ]
+
+[dependency-groups]
+# PDF white papers for blog posts. WeasyPrint also needs the Pango library:
+#   macOS: brew install pango    Ubuntu: apt-get install libpango-1.0-0 libpangoft2-1.0-0
+pdf = ["weasyprint>=62"]
