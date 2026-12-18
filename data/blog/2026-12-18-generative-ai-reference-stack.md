@@ -8,7 +8,7 @@ Frontier labs still lead on the most difficult tasks, but there are plenty of co
 cases that can be supported through a fully open stack: scripting, prototyping, document
 and data processing, and even coding to a large extent. Furthermore, the engineering effort
 to deploy, operate and maintain such stacks is now well understood, which limits the risks.
-This article describes the typical stack *we* would run in 2026.
+This article describes the typical stack *we* would run in 2027.
 
 ## Why not simply use frontier models?
 
