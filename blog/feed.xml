@@ -5,6 +5,12 @@
     <link>https://simlab-vs.ch/blog/index.html</link>
     <description>Articles from the Scientific &amp; Industrial Machine Learning Laboratory, HES-SO Valais-Wallis</description>
     <language>en</language>
-
+    <item>
+      <title>Generative AI on your own terms: a reference stack for mid-sized institutions</title>
+      <link>https://simlab-vs.ch/blog/generative-ai-reference-stack.html</link>
+      <guid isPermaLink="true">https://simlab-vs.ch/blog/generative-ai-reference-stack.html</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence.</description>
+    </item>
   </channel>
 </rss>
