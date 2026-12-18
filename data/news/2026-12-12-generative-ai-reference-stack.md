@@ -1,29 +1,34 @@
 ## Generative AI on your own terms: a reference stack for mid-sized institutions
-author:  Francesco Rubbo
+
+author:  Francesco Rubbo, Grégory Mermoud
 tags:    Language models & agents, Digital sovereignty
-summary: A mid-sized institution can now run most of its generative AI on open-weight models and open-source tools, under its own rules, for a predictable cost. This piece sets out that stack as eight decisions.
+summary: Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these.
 
-The frontier labs still lead on the hardest tasks. But for scripting, prototyping, document
-work and data processing, the open stack is good enough, and the engineering to run it is
-well understood. Below are the eight decisions, with what we would choose in December 2026
-and why.
+Frontier labs still lead on the most difficult tasks, but there are plenty of common use
+cases that can be supported through a fully open stack: scripting, prototyping, document
+and data processing, and even coding to a large extent. Furthermore, the engineering effort
+to deploy, operate and maintain such stacks are now well understood and limit the risks.
+This article describes the typical stack *we* would run in 2026.
 
-## Why decouple at all
+## Why not simply using frontier models?
 
-The reasons vary by institution, but they tend to come in four kinds:
+They are multiple reasons, which might apply differently depending on your institution:
 
-- **Sovereignty.** Access to a commercial model can change overnight for reasons outside
-  your control. In June 2026, for example, access to two frontier models was suspended for
-  almost three weeks to comply with US export controls
+- **Operational continuity.** Access to a commercial model can be removed overnight for
+  reasons outside your control. For example, in June 2026, access to two frontier models
+  was suspended for almost three weeks to comply with US export controls
   ([Anthropic](https://www.anthropic.com/news/fable-mythos-access)).
 - **Data protection.** Personal data, unpublished research and industry-partner material
-  often cannot leave the institution, or the country.
-- **Cost.** Per-seat subscriptions scale with headcount, and agentic use pushes users into
-  ever higher tiers. Shared capacity scales with actual load.
-- **Dependency.** Teaching and research built around one vendor's product inherit that
-  vendor's roadmap and pricing.
+  often cannot leave the institution, the country, or the continent. In other cases,
+  they must be stored in a sovereign platform to avoid being subject to the [Cloud Act](https://en.wikipedia.org/wiki/CLOUD_Act).
+- **Cost.** Per-seat subscriptions scale with each user, and agentic workflows require
+  ever higher tiers. Instead, a shared infrastructure scale with use.
+- **Dependency.** Building on top of a vendor's product introduces a long-term
+  dependency that is difficult to break from, similarly to what happened with software
+  vendors in the past.
 
-The price of decoupling is capability. On the Artificial Analysis Intelligence Index
+Of course, moving away from the offering of frontier labs has a cost. First, open-weight models
+are generally lagging a few months before proprietary ones. On the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index)
 v5.0.2, the best proprietary model scores 59 and the best open-weight model 47
 ([Pinggy](https://pinggy.io/blog/best_open_source_self_hosted_llms_for_coding/), November
 2026). Our recommendation is therefore not to replace frontier models everywhere, but to
@@ -37,13 +42,17 @@ exception.
   <figcaption>Reference stack: clients, gateway, tool perimeter, engine, models.</figcaption>
 </figure>
 
-Users never hold a provider key. Every chat, IDE or terminal tool goes through one gateway,
-which decides which model answers, applies priorities and logs use. Only non-sensitive work
-may overflow to an external API.
+In this setup, users have no subscription. Every chat, IDE or terminal tool goes through a single
+gateway managed by the organization, which decides where to route the requests and in which order.
+The gateway also provides observability into usage patterns and may include protection against
+prompt injection and data leakage: only non-sensitive work may overflow to an external API.
 
-## Eight decisions
+## Eight decisions you will need to make
 
-### 1. Rent GPUs, buy tokens, or own hardware
+To deploy the stack, you will need to make eight fundamental decisions, which we explore hereafter.
+The goal of this post is to help you make the right decision for your organization and use cases.
+
+### 1. Rent GPUs, buy tokens, or run your own hardware
 
 Start by paying per token, and move to rented GPUs once usage is steady enough to keep them
 busy. Owning hardware only makes sense where an operations team already runs GPU clusters.
@@ -72,7 +81,7 @@ Offer four to six models, each chosen for a job, and review the list every quart
 tasks.
 
 | Role | Candidates (December 2026) | Fits on | Licence |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Agentic coding (flagship) | [GLM-5.3](https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026), [DeepSeek V4.1 Flash](https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026), [Inkling 2 Small](https://alphasignal.ai/news/thinking-machines-opens-inkling-2-small-s-594b-weights-to-developers) | One node, 4 to 8 × 96 GB | Custom, MIT, Apache 2.0 |
 | General workhorse | [Qwen3.8-27B](https://www.thundercompute.com/blog/best-open-source-llms), [Gemma 4 31B](https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html), [gpt-oss-120b](https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026) | One GPU | Apache 2.0 |
 | Fast coding | [Qwen3-Coder-Next](https://www.digitalapplied.com/blog/best-open-weight-coding-models-self-host-hardware-match-2026) | One GPU at 4-bit | Apache 2.0 |
@@ -135,7 +144,7 @@ files and asks for approval. Most open harnesses accept any provider, so the cho
 down to how they contain risk and how many tokens they spend.
 
 | Harness | Licence | Permissions | OS sandbox | Fixed prompt + tools |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | [OpenCode](https://contenox.com/compare/ai-coding-harness-comparison/) | MIT | Allow / ask / deny per action | None; use a container | ~7,000 tokens |
 | [Pi](https://flaviocopes.com/pi/) | MIT | None by default | None; use a container | Under 1,000 tokens |
 | [Codex CLI](https://contenox.com/compare/ai-coding-harness-comparison/) | Apache 2.0 | Sandbox plus approval policy | macOS, Linux, Windows | ~11,400 tokens |
@@ -159,7 +168,7 @@ task on your own work.
 request, so limiting harnesses takes several layers, from weakest to strongest:
 
 1. **Client headers: a label, not a lock.** LiteLLM can route or reject requests by
-   User-Agent, but its own documentation warns that the header is client-supplied and any
+   User-Agent, but the header is client-supplied and any
    caller can spoof it ([LiteLLM](https://docs.litellm.ai/docs/proxy/tag_routing)). Use it
    to label traffic and spot unapproved clients in the logs.
 2. **Credentials tied to the approved setup.** Issue gateway keys only through the
@@ -175,9 +184,7 @@ request, so limiting harnesses takes several layers, from weakest to strongest:
 4. **Managed harness settings.** On managed machines, the harnesses' own admin controls
    apply: OpenCode, Codex CLI and Cline accept centrally managed settings that can deny
    providers, tool servers or individual tools
-   ([Maxim](https://www.getmaxim.ai/articles/open-source-ai-coding-agents/)), and Copilot CLI
-   applies an organisation's allowlist of tool servers
-   ([GitHub](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)).
+   ([Maxim](https://www.getmaxim.ai/articles/open-source-ai-coding-agents/)).
 5. **Devices and network.** Software allowlisting on managed devices, and blocking direct
    access to external AI APIs from the institutional network, keep traffic flowing through
    the gateway.
