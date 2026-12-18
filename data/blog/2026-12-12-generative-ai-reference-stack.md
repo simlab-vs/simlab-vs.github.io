@@ -2,7 +2,7 @@
 
 author:  Francesco Rubbo, Grégory Mermoud
 tags:    Language models & agents, Digital sovereignty
-summary: Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these.
+summary: Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence.
 
 Frontier labs still lead on the most difficult tasks, but there are plenty of common use
 cases that can be supported through a fully open stack: scripting, prototyping, document
@@ -75,10 +75,10 @@ in a suitable data centre.
   ([Exoscale](https://www.exoscale.com/ai-cloud-infrastructure/inference/on-demand/),
   [prices](https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/)).
   There is no fixed cost, so it is the right way to learn what your users actually do.
-- **Rented GPUs.** Exoscale also rents RTX PRO 6000 Blackwell GPUs (96 GB each) in
+- **Rented GPUs.** Exoscale also offers RTX PRO 6000 Blackwell GPUs (96 GB each) for rent in
   Zurich, Frankfurt and Zagreb
   ([changelog](https://changelog.exoscale.com/gpu-nvidia-rtx-pro-6000-now-available-a40-gpu3-price-reduction/)),
-  from CHF 2.15 an hour for one GPU to CHF 15.97 an hour for eight
+  from CHF 2.15 an hour for single-GPU instances to CHF 15.97 an hour for the 8-GPU configuration
   ([Exoscale](https://www.exoscale.com/gpu/rtx6000/)). An 8-GPU instance therefore costs
   about CHF 11,700 a month before discounts, whether it is busy or not.
 - **Owned hardware.** An 8-GPU RTX PRO 6000 server costs around CHF 193,000 before VAT
@@ -122,7 +122,7 @@ while the largest open models need a full 8-GPU node, often at 4-bit precision.
 
 ### A small model catalogue, not "the best model"
 
-Offer four to six models, each chosen for a job, and review the list every quarter. A single
+We recommend offering four to six models, each chosen for a job, and review the list every quarter. A single
 "most powerful" model is either too large to serve affordably or too weak for half the
 tasks.
 
@@ -233,7 +233,7 @@ user, runs it, and feeds the result back to the model, until the task is done.
 
 <figure>
   <img src="assets/blog/harness.svg" alt="Diagram: the user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs that tool call against data, code execution, the command line or search, gets the result back, and finally answers the user." />
-  <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back. Adapted from a slide by Grégory Mermoud.</figcaption>
+  <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back.</figcaption>
 </figure>
 
 Agency, and therefore risk, lives in the harness. Which tools an agent can reach, which
@@ -298,7 +298,7 @@ harnesses the institution has configured. The gateway cannot enforce that on its
 only sees the traffic that reaches it, and cannot reliably tell which program sent a
 request. Keeping traffic on that path takes several layers, from weakest to strongest:
 
-1. **Client headers: a label, not a lock.** LiteLLM can route or reject requests by
+1. **Client headers.** LiteLLM can route or reject requests by
    User-Agent, but the header is client-supplied and any
    caller can spoof it ([LiteLLM](https://docs.litellm.ai/docs/proxy/tag_routing)). Use it
    to label traffic and spot unapproved clients in the logs.

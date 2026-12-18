@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generative AI on your own terms: a reference stack for mid-sized institutions – SIMLab</title>
-  <meta name="description" content="Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these." />
+  <meta name="description" content="Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence." />
   <meta property="og:title" content="Generative AI on your own terms: a reference stack for mid-sized institutions – SIMLab" />
-  <meta property="og:description" content="Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these." />
+  <meta property="og:description" content="Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence." />
   <meta property="og:url" content="https://simlab-vs.ch/blog/generative-ai-reference-stack.html" />
   <link rel="canonical" href="https://simlab-vs.ch/blog/generative-ai-reference-stack.html" />
   <link rel="stylesheet" href="../assets/site.css" />
@@ -37,7 +37,7 @@
   <header>
     <div class="news-meta">12 December 2026 · Francesco Rubbo and Grégory Mermoud · <a class="pdf-link" href="../blog/generative-ai-reference-stack.pdf">View as PDF</a></div>
     <h1>Generative AI on your own terms: a reference stack for mid-sized institutions</h1>
-    <p class="lead">Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these.</p>
+    <p class="lead">Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence.</p>
   </header>
   <div class="prose">
 <p>Frontier labs still lead on the most difficult tasks, but there are plenty of common use
@@ -104,10 +104,10 @@ in a suitable data centre.</p>
   (<a href="https://www.exoscale.com/ai-cloud-infrastructure/inference/on-demand/">Exoscale</a>,
   <a href="https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/">prices</a>).
   There is no fixed cost, so it is the right way to learn what your users actually do.</li>
-<li><strong>Rented GPUs.</strong> Exoscale also rents RTX PRO 6000 Blackwell GPUs (96 GB each) in
+<li><strong>Rented GPUs.</strong> Exoscale also offers RTX PRO 6000 Blackwell GPUs (96 GB each) for rent in
   Zurich, Frankfurt and Zagreb
   (<a href="https://changelog.exoscale.com/gpu-nvidia-rtx-pro-6000-now-available-a40-gpu3-price-reduction/">changelog</a>),
-  from CHF 2.15 an hour for one GPU to CHF 15.97 an hour for eight
+  from CHF 2.15 an hour for single-GPU instances to CHF 15.97 an hour for the 8-GPU configuration
   (<a href="https://www.exoscale.com/gpu/rtx6000/">Exoscale</a>). An 8-GPU instance therefore costs
   about CHF 11,700 a month before discounts, whether it is busy or not.</li>
 <li><strong>Owned hardware.</strong> An 8-GPU RTX PRO 6000 server costs around CHF 193,000 before VAT
@@ -146,7 +146,7 @@ token, which makes them fast, but all parameters still have to sit in memory.</p
 <p>In practice, mid-sized open models (around 30 billion parameters) run on a single GPU,
 while the largest open models need a full 8-GPU node, often at 4-bit precision.</p>
 <h3>A small model catalogue, not &ldquo;the best model&rdquo;</h3>
-<p>Offer four to six models, each chosen for a job, and review the list every quarter. A single
+<p>We recommend offering four to six models, each chosen for a job, and review the list every quarter. A single
 &ldquo;most powerful&rdquo; model is either too large to serve affordably or too weak for half the
 tasks.</p>
 <table>
@@ -325,7 +325,7 @@ use a tool. The harness then decides whether to run that tool, possibly after as
 user, runs it, and feeds the result back to the model, until the task is done.</p>
 <figure>
   <img src="../assets/blog/harness.svg" alt="Diagram: the user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs that tool call against data, code execution, the command line or search, gets the result back, and finally answers the user." />
-  <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back. Adapted from a slide by Grégory Mermoud.</figcaption>
+  <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back.</figcaption>
 </figure>
 
 <p>Agency, and therefore risk, lives in the harness. Which tools an agent can reach, which
@@ -424,7 +424,7 @@ harnesses the institution has configured. The gateway cannot enforce that on its
 only sees the traffic that reaches it, and cannot reliably tell which program sent a
 request. Keeping traffic on that path takes several layers, from weakest to strongest:</p>
 <ol>
-<li><strong>Client headers: a label, not a lock.</strong> LiteLLM can route or reject requests by
+<li><strong>Client headers.</strong> LiteLLM can route or reject requests by
    User-Agent, but the header is client-supplied and any
    caller can spoof it (<a href="https://docs.litellm.ai/docs/proxy/tag_routing">LiteLLM</a>). Use it
    to label traffic and spot unapproved clients in the logs.</li>
