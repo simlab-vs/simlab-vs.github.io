@@ -143,6 +143,11 @@ The harness is the program around the model: it holds the conversation, calls to
 files and asks for approval. Most open harnesses accept any provider, so the choice comes
 down to how they contain risk and how many tokens they spend.
 
+<figure>
+  <img src="assets/news/harness.svg" alt="Diagram: the user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs that tool call against data, code execution, the command line or search, gets the result back, and finally answers the user." />
+  <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back. Adapted from a slide by Grégory Mermoud.</figcaption>
+</figure>
+
 | Harness | Licence | Permissions | OS sandbox | Fixed prompt + tools |
 | --- | --- | --- | --- | --- |
 | [OpenCode](https://contenox.com/compare/ai-coding-harness-comparison/) | MIT | Allow / ask / deny per action | None; use a container | ~7,000 tokens |

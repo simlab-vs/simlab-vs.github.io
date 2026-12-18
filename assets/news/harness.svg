@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" role="img" aria-labelledby="t d">
+  <title id="t">How a harness works</title>
+  <desc id="d">The user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs the tool call against data, code execution, the command line or search, receives the result, and finally answers the user.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa1ab"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #12171f; }
+    .lbl { font-size: 15px; fill: #646d7a; }
+    .muted { fill: #646d7a; }
+    .arrow { stroke: #9aa1ab; stroke-width: 2; fill: none; }
+    .glyph { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 17px; fill: #123c4d; }
+  </style>
+
+  <!-- User -->
+  <circle cx="120" cy="128" r="20" fill="none" stroke="#12171f" stroke-width="2.5"/>
+  <path d="M84,192 a36,34 0 0 1 72,0" fill="none" stroke="#12171f" stroke-width="2.5"/>
+  <text x="120" y="226" text-anchor="middle" font-size="18" font-weight="600">User</text>
+
+  <!-- User <-> harness -->
+  <line class="arrow" x1="205" y1="150" x2="294" y2="150" marker-end="url(#a)"/>
+  <text class="lbl" x="250" y="138" text-anchor="middle">Request</text>
+  <line class="arrow" x1="296" y1="190" x2="207" y2="190" marker-end="url(#a)"/>
+  <text class="lbl" x="250" y="213" text-anchor="middle">Answer</text>
+
+  <!-- Harness -->
+  <rect x="300" y="50" width="480" height="240" rx="14" fill="#e8eff1" stroke="#123c4d" stroke-width="2"/>
+  <text x="540" y="96" text-anchor="middle" font-size="24" font-weight="700" fill="#123c4d">Harness (the agent)</text>
+  <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#123c4d"/>
+  </marker>
+  <path d="M574,168 A34,34 0 1 1 556,131" style="fill:none;stroke:#123c4d;stroke-width:2.5" marker-end="url(#b)"/>
+  <text x="540" y="166" text-anchor="middle" font-size="13" font-weight="600" fill="#123c4d">loop</text>
+  <text x="540" y="226" text-anchor="middle" font-size="16" class="muted">Keeps the conversation and decides what to do</text>
+  <text x="540" y="252" text-anchor="middle" font-size="16" class="muted">Runs tools, edits files, asks for approval</text>
+
+  <!-- Harness <-> model -->
+  <line class="arrow" x1="785" y1="150" x2="954" y2="150" marker-end="url(#a)"/>
+  <text class="lbl" x="870" y="138" text-anchor="middle">Prompt + tool list</text>
+  <line class="arrow" x1="956" y1="190" x2="787" y2="190" marker-end="url(#a)"/>
+  <text class="lbl" x="870" y="213" text-anchor="middle">Text or tool request</text>
+
+  <!-- Model -->
+  <rect x="960" y="80" width="200" height="170" rx="14" fill="#fff" stroke="#c9ced6" stroke-width="2"/>
+  <g stroke="#9aa1ab" stroke-width="1.6">
+    <line x1="1032" y1="112" x2="1060" y2="100"/><line x1="1032" y1="112" x2="1060" y2="128"/>
+    <line x1="1060" y1="100" x2="1088" y2="112"/><line x1="1060" y1="128" x2="1088" y2="112"/>
+    <line x1="1032" y1="112" x2="1032" y2="138"/><line x1="1088" y1="112" x2="1088" y2="138"/>
+    <line x1="1032" y1="138" x2="1060" y2="128"/><line x1="1088" y1="138" x2="1060" y2="128"/>
+  </g>
+  <g fill="#fff" stroke="#12171f" stroke-width="2">
+    <circle cx="1032" cy="112" r="6"/><circle cx="1060" cy="100" r="6"/><circle cx="1088" cy="112" r="6"/>
+    <circle cx="1060" cy="128" r="6"/><circle cx="1032" cy="138" r="6"/><circle cx="1088" cy="138" r="6"/>
+  </g>
+  <text x="1060" y="184" text-anchor="middle" font-size="18" font-weight="600">Language model</text>
+  <text x="1060" y="209" text-anchor="middle" font-size="14" class="muted">only produces text</text>
+  <text x="1060" y="229" text-anchor="middle" font-size="14" class="muted">or tool requests</text>
+
+  <!-- Harness <-> tools -->
+  <line class="arrow" x1="500" y1="295" x2="500" y2="374" marker-end="url(#a)"/>
+  <text class="lbl" x="488" y="340" text-anchor="end">Tool call</text>
+  <line class="arrow" x1="580" y1="376" x2="580" y2="297" marker-end="url(#a)"/>
+  <text class="lbl" x="592" y="340">Result</text>
+
+  <!-- Tools -->
+  <rect x="40" y="380" width="1120" height="180" rx="14" fill="#f6f7f8" stroke="#e5e7eb" stroke-width="2"/>
+  <text x="70" y="414" font-size="18" font-weight="700">Tools</text>
+
+  <rect x="70" y="430" width="250" height="80" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text class="glyph" x="92" y="477">SQL</text>
+  <text x="150" y="466" font-size="16" font-weight="600">Data</text>
+  <text x="150" y="488" font-size="13" class="muted">databases, files</text>
+
+  <rect x="340" y="430" width="250" height="80" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text class="glyph" x="362" y="477">{ }</text>
+  <text x="420" y="466" font-size="16" font-weight="600">Code execution</text>
+  <text x="420" y="488" font-size="13" class="muted">Python, notebooks</text>
+
+  <rect x="610" y="430" width="250" height="80" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text class="glyph" x="634" y="477">&gt;_</text>
+  <text x="690" y="466" font-size="16" font-weight="600">Command line</text>
+  <text x="690" y="488" font-size="13" class="muted">shell, Git</text>
+
+  <rect x="880" y="430" width="250" height="80" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text class="glyph" x="900" y="477">www</text>
+  <text x="960" y="466" font-size="16" font-weight="600">Search</text>
+  <text x="960" y="488" font-size="13" class="muted">web, wiki, documents</text>
+
+  <text x="600" y="542" text-anchor="middle" font-size="14" font-style="italic" class="muted">…and almost anything else, connected through MCP servers</text>
+</svg>
