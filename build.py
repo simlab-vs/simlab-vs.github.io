@@ -5,7 +5,8 @@ sections, and inject them into index.html between marker comments.
 
 Each person has their own file under data/team/<name>.md.
 Each project has its own file under data/projects/<name>.md.
-Each news item has its own file under data/news/YYYY-MM-DD-<slug>.md.
+Each news item has its own file under data/news/YYYY-MM-DD-<slug>.md. Its
+`author:` field takes one name or several, separated by commas.
 Files are processed in alphabetical order; prefix with numbers (01-, 02-, …)
 to control display order. Ongoing projects are listed before completed ones.
 
@@ -514,7 +515,7 @@ class NewsItem:
     slug: str
     title: str
     date: str
-    author: str = ""
+    authors: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
     image: str = ""
     summary: str = ""
@@ -531,6 +532,13 @@ class NewsItem:
     def path(self) -> str:
         """Address relative to the site root (or the external link)."""
         return self.link or f"news/{self.slug}.html"
+
+    @property
+    def byline(self) -> str:
+        """'A', 'A and B', 'A, B and C'."""
+        if len(self.authors) < 2:
+            return "".join(self.authors)
+        return ", ".join(self.authors[:-1]) + " and " + self.authors[-1]
 
     @property
     def nice_date(self) -> str:
@@ -577,7 +585,7 @@ def parse_news(source: Path) -> list[NewsItem]:
             sys.exit(f"[build] Error in {f}: a news item needs either a text or a 'link:'")
         items.append(NewsItem(
             slug=slug, title=title, date=date,
-            author=meta.get("author", ""),
+            authors=[a.strip() for a in meta.get("author", "").split(",") if a.strip()],
             tags=[t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
             image=meta.get("image", ""),
             summary=meta.get("summary", ""),
@@ -608,8 +616,8 @@ def _news_meta(n: NewsItem, with_date: bool = True) -> str:
     if n.external:
         host = n.source or re.sub(r"^https?://(www\.)?", "", n.link).split("/")[0]
         parts.append(f'<span class="ext">{esc(host)} ↗</span>')
-    elif n.author:
-        parts.append(esc(n.author))
+    elif n.byline:
+        parts.append(esc(n.byline))
     if n.lang in _LANG_NOTE:
         parts.append(_LANG_NOTE[n.lang])
     return " · ".join(parts)
@@ -716,7 +724,7 @@ def render_news_index(items: list[NewsItem], index_html: str) -> str:
 
 
 def render_news_post(n: NewsItem, index_html: str) -> str:
-    meta = esc(n.nice_date) + (f" · {esc(n.author)}" if n.author else "")
+    meta = esc(n.nice_date) + (f" · {esc(n.byline)}" if n.byline else "")
     lead = f'\n    <p class="lead">{esc(n.summary)}</p>' if n.summary else ""
     cover = (f'\n  <figure class="cover"><img src="../{esc(n.image)}" alt="" /></figure>'
              if n.image else "")
