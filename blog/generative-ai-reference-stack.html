@@ -35,7 +35,7 @@
 <article class="article">
   <a class="back" href="index.html">← All posts</a>
   <header>
-    <div class="news-meta">12 December 2026 · Francesco Rubbo and Grégory Mermoud</div>
+    <div class="news-meta">12 December 2026 · Francesco Rubbo and Grégory Mermoud · <a class="pdf-link" href="../blog/generative-ai-reference-stack.pdf">View as PDF</a></div>
     <h1>Generative AI on your own terms: a reference stack for mid-sized institutions</h1>
     <p class="lead">Mid-sized organizations no longer need to rely on the offering of frontier labs for their AI needs. Open-weight models and open-source tools are maturing to the point where they provide excellent performance, more predictable costs, and greater independence. This piece describes these.</p>
   </header>
@@ -43,10 +43,10 @@
 <p>Frontier labs still lead on the most difficult tasks, but there are plenty of common use
 cases that can be supported through a fully open stack: scripting, prototyping, document
 and data processing, and even coding to a large extent. Furthermore, the engineering effort
-to deploy, operate and maintain such stacks are now well understood and limit the risks.
+to deploy, operate and maintain such stacks is now well understood, which limits the risks.
 This article describes the typical stack <em>we</em> would run in 2026.</p>
-<h2>Why not simply using frontier models?</h2>
-<p>They are multiple reasons, which might apply differently depending on your institution:</p>
+<h2>Why not simply use frontier models?</h2>
+<p>There are multiple reasons, which might apply differently depending on your institution:</p>
 <ul>
 <li><strong>Operational continuity.</strong> Access to a commercial model can be removed overnight for
   reasons outside your control. For example, in June 2026, access to two frontier models
@@ -56,13 +56,13 @@ This article describes the typical stack <em>we</em> would run in 2026.</p>
   often cannot leave the institution, the country, or the continent. In other cases,
   they must be stored in a sovereign platform to avoid being subject to the <a href="https://en.wikipedia.org/wiki/CLOUD_Act">Cloud Act</a>.</li>
 <li><strong>Cost.</strong> Per-seat subscriptions scale with each user, and agentic workflows require
-  ever higher tiers. Instead, a shared infrastructure scale with use.</li>
+  ever higher tiers. Instead, a shared infrastructure scales with use.</li>
 <li><strong>Dependency.</strong> Building on top of a vendor&rsquo;s product introduces a long-term
   dependency that is difficult to break from, similarly to what happened with software
   vendors in the past.</li>
 </ul>
 <p>Of course, moving away from the offering of frontier labs has a cost. First, open-weight models
-are generally lagging a few months before proprietary ones. On the <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">Artificial Analysis Intelligence Index</a>
+generally lag a few months behind proprietary ones. On the <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">Artificial Analysis Intelligence Index</a>
 v5.0.2, the best proprietary model scores 59 and the best open-weight model 47
 (<a href="https://pinggy.io/blog/best_open_source_self_hosted_llms_for_coding/">Pinggy</a>, November
 2026). Our recommendation is therefore not to replace frontier models everywhere, but to
@@ -70,38 +70,82 @@ make the open stack the default and keep frontier access as a deliberate, budget
 exception.</p>
 <h2>The stack at a glance</h2>
 <figure>
-  <img src="../assets/news/genai-reference-stack.png" alt="Diagram: chat, IDE and terminal clients reach the models only through one institutional gateway (single sign-on, personal keys, priority classes, routing, data checks, usage logs). The gateway sends priority-scheduled requests to vLLM on rented or owned GPUs serving flagship, workhorse, fast coder, decision and embedding models, and overflows non-sensitive work to an external API. Terminal agents' tool calls go through a tool perimeter of approved MCP servers." />
-  <figcaption>Reference stack: clients, gateway, tool perimeter, engine, models.</figcaption>
+  <img src="../assets/blog/genai-stack.svg" alt="Diagram in three layers. Client side, on users' machines: chat and document assistants, IDE agents and terminal agents; the harnesses run local tools in a sandbox. All their model calls and tool calls go to one institutional gateway, which handles single sign-on, personal keys, routing with a decision model, data checks, priority classes, tool allowlists and usage logs. Behind it, the backend: an inference engine (vLLM or SGLang) on rented or owned GPUs serving a small catalogue of models, the institution's tool servers (MCP) for data, Git and wiki, and, for non-sensitive work only, an external frontier API." />
+  <figcaption>The reference stack in three layers. Everything users run sits on the client side; everything that holds models or data sits in the backend; the gateway is the only path between them.</figcaption>
 </figure>
 
-<p>In this setup, users have no subscription. Every chat, IDE or terminal tool goes through a single
-gateway managed by the organization, which decides where to route the requests and in which order.
-The gateway also provides observability into usage patterns and may include protection against
-prompt injection and data leakage: only non-sensitive work may overflow to an external API.</p>
-<h2>Eight decisions you will need to make</h2>
-<p>To deploy the stack, you will need to make eight fundamental decisions, which we explore hereafter.
-The goal of this post is to help you make the right decision for your organization and use cases.</p>
-<h3>1. Rent GPUs, buy tokens, or run your own hardware</h3>
-<p>Start by paying per token, and move to rented GPUs once usage is steady enough to keep them
-busy. Owning hardware only makes sense where an operations team already runs GPU clusters.</p>
+<p>The stack has three layers:</p>
 <ul>
-<li><strong>Pay per token, sovereign provider.</strong> Swiss providers now serve open models through
+<li><strong>The client side</strong> is what people use on their own machines: a chat assistant, agents in
+  their code editor, agents in the terminal. Each of these is a <em>harness</em>, a program that
+  talks to a model and runs tools on the user&rsquo;s behalf.</li>
+<li><strong>The backend</strong> is where the models run, on rented or owned GPUs, next to the
+  institution&rsquo;s own tool servers for data, code and documents.</li>
+<li><strong>The gateway</strong> sits between the two and is run by the institution. Every request from a
+  client goes through it: calls to a model and calls to a tool alike. It decides who may do
+  what, where each request goes and in which order, and keeps a record.</li>
+</ul>
+<p>In this setup users have no subscription, and the institution sees and governs how
+generative AI is used. Only non-sensitive work may overflow to an external API. The
+sections below follow the layers from the bottom up, with the choices each one involves.</p>
+<h2>The backend: models and the hardware to run them</h2>
+<h3>Buy tokens, rent GPUs, or run your own hardware</h3>
+<p>Start by paying per token, and move to rented GPUs once usage is steady enough to keep them
+busy. Owning hardware only makes sense where an operations team already runs GPU clusters
+in a suitable data centre.</p>
+<ul>
+<li><strong>Pay per token, sovereign provider.</strong> European providers now serve open models through
   OpenAI-compatible APIs. Infomaniak, for instance, states that queries are neither stored
   nor used for training, and lists Kimi K2.6, Qwen3.8-27B and Apertus v1.5 70B among its
   models (<a href="https://www.infomaniak.com/en/hosting/llm-api">Infomaniak</a>,
-  <a href="https://www.infomaniak.com/en/hosting/ai-tools/open-source-models">models</a>). There is no
-  fixed cost, so it is the right way to learn what your users actually do.</li>
-<li><strong>Rented GPUs.</strong> Exoscale offers RTX PRO 6000 Blackwell instances (96 GB, 1 to 8 GPUs) in
-  Zurich (<a href="https://changelog.exoscale.com/gpu-nvidia-rtx-pro-6000-now-available-a40-gpu3-price-reduction/">Exoscale</a>)
-  at about $2 per GPU-hour on demand
-  (<a href="https://getdeploying.com/exoscale-vs-lambda-labs">getdeploying</a>). An 8-GPU node
-  therefore costs about $11,700 a month before discounts, regardless of use.</li>
-<li><strong>Owned hardware.</strong> Lowest cost per token at high load, but hardware renewal every few
-  years and the operating effort usually outweigh it for a mid-sized institution.</li>
+  <a href="https://www.infomaniak.com/en/hosting/ai-tools/open-source-models">models</a>). Exoscale
+  has a pay-per-token service in public preview, for now hosted in Vienna, with Qwen3.8-27B
+  at 0.40 per million input tokens and 2.40 per million output tokens
+  (<a href="https://www.exoscale.com/ai-cloud-infrastructure/inference/on-demand/">Exoscale</a>,
+  <a href="https://community.exoscale.com/product/concrete-ai/on-demand-inference/service-boundaries/limits-and-quotas/">prices</a>).
+  There is no fixed cost, so it is the right way to learn what your users actually do.</li>
+<li><strong>Rented GPUs.</strong> Exoscale also rents RTX PRO 6000 Blackwell GPUs (96 GB each) in
+  Zurich, Frankfurt and Zagreb
+  (<a href="https://changelog.exoscale.com/gpu-nvidia-rtx-pro-6000-now-available-a40-gpu3-price-reduction/">changelog</a>),
+  from €2.15 an hour for one GPU to €15.97 an hour for eight
+  (<a href="https://www.exoscale.com/gpu/rtx6000/">Exoscale</a>). An 8-GPU instance therefore costs
+  about €11,700 a month before discounts, whether it is busy or not.</li>
+<li><strong>Owned hardware.</strong> An 8-GPU RTX PRO 6000 server costs around $225,000
+  (<a href="https://www.scan.co.uk/3xs/enterprise/ai/rtx-pro-servers">Scan</a>, £174,000 before VAT).
+  Spread over four years and running around the clock at a Swiss business electricity
+  price of about CHF 0.24 per kWh, it comes to roughly $7,000–7,500 a month, some 35–45%
+  less than renting the same eight GPUs. That saving only holds if the server stays busy, and it leaves out
+  staff, networking, cooling and the room itself, which is where most institutions hit a
+  wall. Such a server draws about 9 kW at full load
+  (<a href="https://www.supermicro.com/en/products/supercluster/srs-48uac-rtxpro">Supermicro</a>) and
+  an NVIDIA DGX B200 14.3 kW
+  (<a href="https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html">NVIDIA</a>),
+  while the average data-centre rack is provisioned for about 8 kW
+  (<a href="https://www.datacenterknowledge.com/ai-data-centers/ai-drives-data-center-uncertainty-in-uptime-s-2026-survey">Uptime Institute survey, via Data Center Knowledge</a>).
+  Larger systems need a different class of building altogether: a GB300 NVL72 rack draws
+  around 135 kW and is liquid-cooled (<a href="https://lenovopress.lenovo.com/lp2357">Lenovo</a>).
+  Few organisations have high-density data centres of this kind.</li>
 </ul>
-<p>Because both options sit behind the same gateway (decision 4), moving from one to the other
-is invisible to users.</p>
-<h3>2. A small model catalogue, not &ldquo;the best model&rdquo;</h3>
+<p>Because all options sit behind the same gateway, moving from one to the other is
+invisible to users.</p>
+<h3>What fits on what</h3>
+<p>Two terms come up whenever models meet hardware:</p>
+<ul>
+<li>A <strong>GPU</strong> is one accelerator card with its own memory. The RTX PRO 6000 that providers
+  rent has 96 GB.</li>
+<li>A <strong>node</strong> is one server holding several GPUs, typically four or eight, which a model can
+  be split across (<a href="https://docs.mila.quebec/technical_reference/clusters/mila/nodes/">Mila</a>).
+  An 8-GPU node of RTX PRO 6000 cards has 768 GB in total.</li>
+</ul>
+<p>A model fits if its weights fit in GPU memory with room to spare for the <em>KV cache</em>, the
+working memory that grows with the length of conversations and the number of users served
+at once. The size of the weights depends on the number of parameters and on the precision
+at which they are stored: about one byte per parameter at 8-bit precision (FP8), half that
+at 4-bit. Mixture-of-experts (MoE) models only use a fraction of their parameters for each
+token, which makes them fast, but all parameters still have to sit in memory.</p>
+<p>In practice, mid-sized open models (around 30 billion parameters) run on a single GPU,
+while the largest open models need a full 8-GPU node, often at 4-bit precision.</p>
+<h3>A small model catalogue, not &ldquo;the best model&rdquo;</h3>
 <p>Offer four to six models, each chosen for a job, and review the list every quarter. A single
 &ldquo;most powerful&rdquo; model is either too large to serve affordably or too weak for half the
 tasks.</p>
@@ -109,7 +153,9 @@ tasks.</p>
 <thead>
 <tr>
 <th>Role</th>
-<th>Candidates (December 2026)</th>
+<th>Candidate (December 2026)</th>
+<th>Parameters (total / active)</th>
+<th>Weights</th>
 <th>Fits on</th>
 <th>Licence</th>
 </tr>
@@ -117,43 +163,92 @@ tasks.</p>
 <tbody>
 <tr>
 <td>Agentic coding (flagship)</td>
-<td><a href="https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026">GLM-5.3</a>, <a href="https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026">DeepSeek V4.1 Flash</a>, <a href="https://alphasignal.ai/news/thinking-machines-opens-inkling-2-small-s-594b-weights-to-developers">Inkling 2 Small</a></td>
-<td>One node, 4 to 8 × 96 GB</td>
-<td>Custom, MIT, Apache 2.0</td>
+<td><a href="https://build.nvidia.com/z-ai/glm-5-3/modelcard">GLM-5.3</a></td>
+<td>753B / ~40B, MoE</td>
+<td>756 GB at FP8, ~465 GB at 4-bit</td>
+<td>8-GPU node at 4-bit</td>
+<td>Custom</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://sebastianraschka.com/llm-architecture-gallery/models/deepseek-v4-1-flash/">DeepSeek V4.1 Flash</a></td>
+<td>~760B, MoE</td>
+<td>510 GB</td>
+<td>8-GPU node</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://huggingface.co/thinkingmachines/Inkling-2-Small">Inkling 2 Small</a></td>
+<td>594B / 17B, MoE</td>
+<td>394 GB at 4-bit</td>
+<td>8-GPU node</td>
+<td>Apache 2.0</td>
 </tr>
 <tr>
 <td>General workhorse</td>
-<td><a href="https://www.thundercompute.com/blog/best-open-source-llms">Qwen3.8-27B</a>, <a href="https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html">Gemma 4 31B</a>, <a href="https://agentpedia.codes/blog/qwen-vs-deepseek-vs-kimi-vs-glm-vs-minimax-agents-2026">gpt-oss-120b</a></td>
-<td>One GPU</td>
+<td><a href="https://huggingface.co/Qwen/Qwen3.8-27B-FP8">Qwen3.8-27B</a></td>
+<td>27B, dense</td>
+<td>~31 GB at FP8</td>
+<td>1 GPU</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://ai.google.dev/gemma/docs/core">Gemma 4 31B</a></td>
+<td>31B, dense</td>
+<td>~35 GB at 8-bit</td>
+<td>1 GPU</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://huggingface.co/openai/gpt-oss-120b">gpt-oss-120b</a></td>
+<td>117B / 5B, MoE</td>
+<td>65 GB at 4-bit</td>
+<td>1 GPU</td>
 <td>Apache 2.0</td>
 </tr>
 <tr>
 <td>Fast coding</td>
-<td><a href="https://www.digitalapplied.com/blog/best-open-weight-coding-models-self-host-hardware-match-2026">Qwen3-Coder-Next</a></td>
-<td>One GPU at 4-bit</td>
+<td><a href="https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8">Qwen3-Coder-Next</a></td>
+<td>80B / 3B, MoE</td>
+<td>80 GB at FP8</td>
+<td>1 GPU at 4-bit, 2 at FP8</td>
 <td>Apache 2.0</td>
 </tr>
 <tr>
 <td>Multilingual, fully open</td>
-<td><a href="https://en.wikipedia.org/wiki/Apertus_(LLM)">Apertus</a> (Swiss AI Initiative)</td>
-<td>One or two GPUs</td>
+<td><a href="https://huggingface.co/swiss-ai/Apertus-v1.5-70B">Apertus v1.5 70B</a> (Swiss AI Initiative)</td>
+<td>72B, dense</td>
+<td>145 GB at 16-bit</td>
+<td>2 GPUs</td>
 <td>Apache 2.0</td>
 </tr>
 <tr>
 <td>Decision model</td>
-<td><a href="https://github.com/acoyfellow/clef-lab">Clef-flash or Clef</a> (decision 5)</td>
-<td>One GPU</td>
+<td><a href="https://github.com/acoyfellow/clef-lab">Clef-flash or Clef</a> (see the gateway)</td>
+<td>9B or 27B, dense</td>
+<td></td>
+<td>1 GPU</td>
 <td>Apache 2.0</td>
 </tr>
 <tr>
 <td>Embeddings</td>
 <td>One model for retrieval</td>
+<td></td>
 <td>Small</td>
+<td>Shares a GPU</td>
 <td>Varies</td>
 </tr>
 </tbody>
 </table>
-<p>Three aspects matter more than leaderboards:</p>
+<p class="note">Sizes from the models' cards on Hugging Face and their publishers' pages,
+December 2026. "Fits on" assumes 96 GB GPUs and leaves room for the KV cache.</p>
+
+<p>A rented 8-GPU node can thus hold either one flagship model, or a mix of the smaller ones,
+each on its own GPU or pair of GPUs. Three aspects should be considered in your decision,
+as they often have very big practical impacts:</p>
 <ul>
 <li><strong>Licence.</strong> Several flagship models carry custom licences with revenue thresholds or
   attribution conditions
@@ -165,27 +260,37 @@ tasks.</p>
   removes the data-flow question, but many institutions will still want a US or European
   flagship option; Inkling 2 Small and Gemma 4, both Apache 2.0, now provide one.</li>
 </ul>
-<h3>3. Two engines worth considering</h3>
-<p>Serve the catalogue with <a href="https://docs.vllm.ai/en/latest/serving/integrations/claude_code/">vLLM</a>,
-and benchmark <a href="https://dev.to/jaipalsingh/vllm-vs-sglang-vs-lmdeploy-fastest-llm-inference-engine-in-2026-5h04">SGLang</a>
-against it on your own traffic. vLLM has the broadest model support, speaks both the OpenAI
-and Anthropic APIs, schedules requests by priority, and serves many LoRA adapters on one
-base model (<a href="https://vllm.ai/blog/2026-02-26-multi-lora">vLLM</a>). SGLang&rsquo;s prefix cache suits
-multi-turn agent traffic. Laptop runtimes such as llama.cpp and Ollama are excellent options
-for individual offline use, but not suitable for a shared service.</p>
-<h3>4. One gateway in front of everything</h3>
+<h3>Two inference engines worth considering</h3>
+<p>Moving away from token-as-a-service requires running your own inference engines. Here we
+suggest two popular solutions that are worth considering for your stack:</p>
+<ul>
+<li><a href="https://docs.vllm.ai/en/latest/serving/integrations/claude_code/">vLLM</a> has the broadest
+  model support, speaks both the OpenAI and Anthropic APIs, schedules requests by priority,
+  and serves many LoRA adapters on one base model
+  (<a href="https://vllm.ai/blog/2026-02-26-multi-lora">vLLM</a>).</li>
+<li><a href="https://github.com/sgl-project/sglang">SGLang</a> has a prefix cache that suits multi-turn
+  agent traffic. Benchmark it against vLLM on your own traffic
+  (<a href="https://dev.to/jaipalsingh/vllm-vs-sglang-vs-lmdeploy-fastest-llm-inference-engine-in-2026-5h04">comparison</a>).</li>
+</ul>
+<p>Laptop runtimes such as llama.cpp and Ollama are excellent options for individual offline
+use, but not suitable for a shared service.</p>
+<h2>The gateway: one front door for models and tools</h2>
 <p>Put a single gateway such as <a href="https://docs.litellm.ai/docs/simple_proxy/">LiteLLM</a> between
-every tool and every model, self-hosted or external. The gateway:</p>
+every client and everything it uses: models, self-hosted or external, and the
+institution&rsquo;s tools. The gateway:</p>
 <ul>
 <li>signs users in through the institutional identity provider, so nobody holds a provider
   API key;</li>
 <li>issues personal, revocable keys with allowed models, rate limits and budgets;</li>
 <li>routes each request to the right model, and overflows to an external API only for
   non-sensitive data;</li>
-<li>logs usage, which is also how you measure how much the institution relies on generative
-  AI.</li>
+<li>passes tool calls on to the institution&rsquo;s tool servers, and only for approved clients;</li>
+<li>logs model and tool use alike, which is also how you measure how much the institution
+  relies on generative AI.</li>
 </ul>
-<h3>5. Decision models as the gateway&rsquo;s brain</h3>
+<p>A gateway only governs the traffic that reaches it. Making sure that all traffic does is a
+job for the client side, as we will see below.</p>
+<h3>Decision models as the gateway&rsquo;s brain</h3>
 <p>A new class of model, decision or &ldquo;System One&rdquo; models, returns a probability for each
 allowed answer to typed questions in a single forward pass, instead of generating text. The
 category opened with TypeSafe AI&rsquo;s commercial Jev in September 2026, and Cloudflare&rsquo;s
@@ -195,15 +300,39 @@ open-weight Clef (27B) and Clef-flash (9B) followed under Apache 2.0
 <p>They can provide the gateway with routing capabilities: choosing which model should answer
 a request, deciding whether a prompt contains personal data before it may leave the
 institution, and flagging agents that might be stuck in a loop.</p>
-<h3>6. Harnesses chosen for safety and efficiency</h3>
-<p>The harness is the program around the model: it holds the conversation, calls tools, edits
-files and asks for approval. Most open harnesses accept any provider, so the choice comes
-down to how they contain risk and how many tokens they spend.</p>
+<h3>Quotas by priority, not by token</h3>
+<p>With rented GPUs, unused capacity saves nothing, so selling it by the token makes little
+sense. Share it by priority class instead:</p>
+<ul>
+<li><strong>Interactive</strong> (chat, IDE help): a guaranteed share for everyone.</li>
+<li><strong>Projects</strong>: reserved capacity for specific projects, reviewed quarterly.</li>
+<li><strong>Agents</strong>: best effort on the remaining capacity, with a hard cap on parallel requests per
+  user.</li>
+<li><strong>Batch</strong>: queued for nights and weekends.</li>
+</ul>
+<p>The gateway reserves capacity per priority level
+(<a href="https://docs.litellm.ai/release_notes/v1.77.3-stable/v1-77-3">LiteLLM</a>), and vLLM started
+with <code>--scheduling-policy priority</code> lets interactive requests overtake queued agent work
+(<a href="https://docs.nvidia.com/dynamo/latest/agents/priority-scheduling">NVIDIA Dynamo docs</a>).
+Token budgets remain useful for traffic sent to paid external APIs.</p>
+<h2>The client side: harnesses and their tools</h2>
+<h3>What a harness does</h3>
+<p>A language model does not do anything by itself: it turns text into text. When an
+&ldquo;agent&rdquo; reads a file, runs a command or searches the web, it is the <em>harness</em> that does
+it: the program around the model that holds the conversation, sends the model a prompt
+together with the list of tools it may use, and receives either an answer or a request to
+use a tool. The harness then decides whether to run that tool, possibly after asking the
+user, runs it, and feeds the result back to the model, until the task is done.</p>
 <figure>
-  <img src="../assets/news/harness.svg" alt="Diagram: the user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs that tool call against data, code execution, the command line or search, gets the result back, and finally answers the user." />
+  <img src="../assets/blog/harness.svg" alt="Diagram: the user sends a request to the harness. The harness sends a prompt and the list of available tools to the language model, which only returns text or a request to use a tool. The harness runs that tool call against data, code execution, the command line or search, gets the result back, and finally answers the user." />
   <figcaption>The model does not act on its own: it only produces text, including requests to use a tool. The harness decides whether to act on them, runs the tools and feeds the results back. Adapted from a slide by Grégory Mermoud.</figcaption>
 </figure>
 
+<p>Agency, and therefore risk, lives in the harness. Which tools an agent can reach, which
+actions need approval and what runs in a sandbox are all decided there, not in the model.</p>
+<h3>Choosing harnesses for safety and efficiency</h3>
+<p>Most open harnesses accept any model provider, so the choice comes down to how they contain
+risk and how many tokens they spend.</p>
 <table>
 <thead>
 <tr>
@@ -211,7 +340,7 @@ down to how they contain risk and how many tokens they spend.</p>
 <th>Licence</th>
 <th>Permissions</th>
 <th>OS sandbox</th>
-<th>Fixed prompt + tools</th>
+<th>Fixed overhead per request</th>
 </tr>
 </thead>
 <tbody>
@@ -256,16 +385,44 @@ down to how they contain risk and how many tokens they spend.</p>
 <a href="https://www.tensorlake.ai/blog/best-ai-coding-agents-2026">Tensorlake</a> and
 <a href="https://arxiv.org/pdf/2611.12122">arXiv 2611.12122</a>.</p>
 
-<p>On a shared server, that overhead is a capacity cost: every request re-sends the system
-prompt and tool schemas (<a href="https://aistack.imec-int.com/blog/harness-cost">imec</a>). Across 21
-model–harness pairs, harness choice barely changed success rates but changed cost up to
-fivefold (<a href="https://arena.ai/blog/coding-agents-harness-tax/">Arena</a>). On hard terminal tasks
-the harness matters more: the same model&rsquo;s score varied by 13.7 to 18.8 points across
-harnesses on Terminal-Bench 2.0 (<a href="https://keyholesoftware.com/?p=161184">Keyhole</a>). Pick two
-or three harnesses, ship them pre-configured to the gateway, and measure tokens per resolved
-task on your own work.</p>
-<p><strong>Enforcing the approved set.</strong> A gateway cannot reliably tell which program sent a
-request, so limiting harnesses takes several layers, from weakest to strongest:</p>
+<p>The last column is each harness&rsquo;s fixed overhead: its own system prompt and the
+descriptions of its tools, which it sends before the user has typed a word. Because the
+harness re-sends them with every request, on a shared server that overhead is a capacity
+cost (<a href="https://aistack.imec-int.com/blog/harness-cost">imec</a>).</p>
+<p>Does the harness also change the results? The evidence is mixed. Across 8 models, 3
+harnesses and 4 benchmarks, the Arena team found that success rates rarely differ
+significantly between harnesses, while costs differed by up to two to three times
+(<a href="https://arxiv.org/abs/2612.05657">HarnessTax</a>). On hard terminal tasks, the same model&rsquo;s
+score varied by 13.7 to 18.8 points across harnesses on Terminal-Bench 2.0
+(<a href="https://keyholesoftware.com/?p=161184">Keyhole</a>). And Freehand, a minimal open-source
+harness from Microsoft Research that gives the model only a shell, its own memory and a
+cost meter, beat the first-party harnesses of Codex, Claude Code and Gemini CLI in all 11
+settings tested, by 5.1 points on average and at about 45% lower cost, although the
+first-party harnesses won again with lower-tier models
+(<a href="https://arxiv.org/abs/2612.02442">Freehand</a>). As with models, the advantage claimed for
+proprietary products is not a given in practice. Pick two or three harnesses, ship them
+pre-configured to the gateway, and measure tokens per resolved task on your own work.</p>
+<h3>Keeping agents within bounds</h3>
+<p>Tools are where the risk lies. The Model Context Protocol (MCP) lets agents read files,
+query Git or search a wiki, and these are exactly the tools that can expose sensitive data.
+A web page, an email or a document returned by a tool can carry instructions that the
+model then follows (<em>prompt injection</em>), turning any write or shell access into an
+unwanted action; and a model holding both sensitive data and an outbound tool can leak
+it. Since the model only proposes and the harness acts, the defences belong in the
+harness and the gateway:</p>
+<ul>
+<li>Follow the July 2026 MCP specification for remote servers: OAuth 2.1 with PKCE, resource
+  indicators and audience-checked tokens, and no passing of user tokens to upstream
+  services (<a href="https://www.getmaxim.ai/articles/mcp-authorization-explained/">Maxim</a>,
+  <a href="https://www.descope.com/blog/post/mcp-server-security-best-practices">Descope</a>).</li>
+<li>Allow read-only tools by default, require approval for writes, and run agents inside
+  containers.</li>
+<li>Never combine sensitive-data tools with outbound tools in one session.</li>
+</ul>
+<p>All of this assumes that model calls and tool calls actually go through the gateway, from
+harnesses the institution has configured. The gateway cannot enforce that on its own: it
+only sees the traffic that reaches it, and cannot reliably tell which program sent a
+request. Keeping traffic on that path takes several layers, from weakest to strongest:</p>
 <ol>
 <li><strong>Client headers: a label, not a lock.</strong> LiteLLM can route or reject requests by
    User-Agent, but the header is client-supplied and any
@@ -275,10 +432,9 @@ request, so limiting harnesses takes several layers, from weakest to strongest:<
    institution&rsquo;s onboarding, which writes them into the pre-configured harness or
    dev-container image, and revoke keys that show up from elsewhere. Keys stay personal, so
    misuse is traceable to a person.</li>
-<li><strong>Authenticated tool access.</strong> For the servers that connect agents to the institution&rsquo;s
-   tools and data (MCP servers, introduced in decision 7), control can be more stringent:
-   LiteLLM&rsquo;s gateway checks the client ID inside the OAuth token against an allowlist and
-   refuses others with HTTP 403
+<li><strong>Authenticated tool access.</strong> For the institution&rsquo;s tool servers, control can be more
+   stringent: LiteLLM&rsquo;s gateway checks the client ID inside the OAuth token against an
+   allowlist and refuses others with HTTP 403
    (<a href="https://docs.litellm.ai/docs/mcp_client_allowlist">LiteLLM</a>). An unapproved harness may
    still reach a model, but not the institution&rsquo;s data and tools.</li>
 <li><strong>Managed harness settings.</strong> On managed machines, the harnesses&rsquo; own admin controls
@@ -290,37 +446,8 @@ request, so limiting harnesses takes several layers, from weakest to strongest:<
    the gateway.</li>
 </ol>
 <p>On personal or unmanaged laptops, layers 4 and 5 do not apply, so the policy has to rest on
-layers 2 and 3.</p>
-<h3>7. A perimeter for tools and agents</h3>
-<p>The Model Context Protocol (MCP) lets agents read files, query Git or search a wiki. These
-are typically the tools that could potentially expose sensitive data or vulnerabilities.
-Prompt injection through a tool&rsquo;s output can turn any write or shell access into an action,
-and a model holding both sensitive data and an outbound tool can leak it.</p>
-<ul>
-<li>Follow the July 2026 MCP specification for remote servers: OAuth 2.1 with PKCE, resource
-  indicators and audience-checked tokens, and no passing of user tokens to upstream
-  services (<a href="https://www.getmaxim.ai/articles/mcp-authorization-explained/">Maxim</a>,
-  <a href="https://www.descope.com/blog/post/mcp-server-security-best-practices">Descope</a>).</li>
-<li>Allow read-only tools by default, require approval for writes, and run agents inside
-  containers.</li>
-<li>Never combine sensitive-data tools with outbound tools in one session.</li>
-</ul>
-<h3>8. Quotas by priority, not by token</h3>
-<p>With rented GPUs, unused capacity saves nothing, so selling it by the token makes little
-sense. Share it by priority class instead:</p>
-<ul>
-<li><strong>Interactive</strong> (chat, IDE help): a guaranteed share for everyone.</li>
-<li><strong>Projects</strong>: reserved capacity for registered research or teaching projects, reviewed
-  each semester.</li>
-<li><strong>Agents</strong>: best effort on whatever is free, with a hard cap on parallel requests per
-  user.</li>
-<li><strong>Batch</strong>: queued for nights and weekends.</li>
-</ul>
-<p>The gateway reserves capacity per priority level
-(<a href="https://docs.litellm.ai/release_notes/v1.77.3-stable/v1-77-3">LiteLLM</a>), and vLLM started
-with <code>--scheduling-policy priority</code> lets interactive requests overtake queued agent work
-(<a href="https://docs.nvidia.com/dynamo/latest/agents/priority-scheduling">NVIDIA Dynamo docs</a>).
-Token budgets remain useful for traffic sent to paid external APIs.</p>
+layers 2 and 3. How harnesses and institutional policy fit together deserves an article
+of its own, and we will come back to it.</p>
 <h2>What is still hard</h2>
 <ul>
 <li><strong>The frontier gap on the hardest work.</strong> Open models trail most on long agentic and
@@ -339,14 +466,14 @@ Token budgets remain useful for traffic sent to paid external APIs.</p>
   Pin versions, review the catalogue quarterly, and design so that swapping a model is a
   configuration change.</li>
 <li><strong>People and governance.</strong> Someone has to own the catalogue, the gateway and the
-  perimeter rules, and decide how capacity is shared between units.</li>
+  rules for tools and agents, and decide how capacity is shared between units.</li>
 </ul>
 <h2>About this piece</h2>
 <p>This article grew out of a review of generative-AI options carried out at the Institute of
 Informatics of HES-SO Valais-Wallis, adapted for any organisation facing the same choice. It
 complements Nathan Schneider&rsquo;s case for shared, cooperative inference in academia
 (<a href="https://nathanschneider.info/2026/06/an-inference-cooperative-for-academic-ai/">An inference cooperative for academic AI</a>)
-with the practical stack such a service needs. Facts and prices are as of 12 December 2026,
+with the practical stack such a service needs. Facts and prices are as of December 2026,
 and the vendor benchmark figures are the vendors&rsquo; own.</p>
 <p>SIMLab works on language models and agents for industry and research partners. If your
 organisation is weighing a similar strategy, we would be glad to compare notes: see
