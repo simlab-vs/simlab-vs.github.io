@@ -9,6 +9,7 @@ to keep it up to date.
 - **Add or update a project** — edit a file in `data/projects/`
 - **Add or update a team member** — edit a file in `data/team/`
 - **Post news or a media mention** — add a file in `data/news/`
+- **Publish a longer article (with a PDF white paper)** — add a file in `data/blog/`
 - **Change the site layout or style** — edit `index.html`, `assets/site.css` and `build.py`
 
 All content lives in the `data/` directory as simple text files. If you can write an
@@ -19,14 +20,15 @@ email, you can edit this website.
 ```
 data/projects/*.md  ─┐                 ┌─► index.html
 data/team/*.md      ─┼──► build.py ────┤                 ──► GitHub Pages
-data/news/*.md      ─┤                 └─► news/  (index, posts, RSS feed)
+data/news/*.md      ─┤                 ├─► news/  (index, posts, RSS feed)
+data/blog/*.md      ─┤                 └─► blog/  (index, posts, PDFs, RSS feed)
 index.html          ─┘
 ```
 
 `build.py` parses the Markdown files, injects the generated HTML into `index.html` and
-generates the `news/` pages, which reuse the navigation and footer of `index.html` and the
+generates the `news/` and `blog/` pages, which reuse the navigation and footer of `index.html` and the
 styles in `assets/site.css`. GitHub Pages serves the result directly from the `main`
-branch. Never edit files in `news/` by hand: they are rebuilt from scratch every time.
+branch. Never edit files in `news/` or `blog/` by hand: they are rebuilt from scratch every time.
 
 ---
 
@@ -163,6 +165,20 @@ summary: One or two sentences in English about the article.
 Paths to images and pages inside the site (`assets/…`, `index.html#projects`) are written
 as seen from the top of the site; the build fixes them for the news pages.
 
+### Blog — `data/blog/`
+
+The blog is for longer articles: position papers, tutorials, reference designs. Files
+work exactly like news posts (same name pattern and fields, `author:` takes several names
+separated by commas), except that a blog post must have a text: put links to other
+sites in `data/news/` instead. Each post gets a page (`blog/short-name.html`), the latest
+one is featured on the home page, and all are in `blog/feed.xml`.
+
+Each post is also laid out as a **PDF white paper** (`blog/short-name.pdf`, linked as
+"View as PDF"): a cover page with the title, authors, date and the `summary:` as
+abstract, then the text with page numbers, and every link's address as a footnote. Its
+layout is `assets/whitepaper.css`. GitHub rebuilds the PDFs on every pull request; to
+build them locally, see below.
+
 ---
 
 ## Publishing your changes
@@ -229,7 +245,13 @@ uv run build.py
 
 # Preview without touching index.html
 uv run build.py --check
+
+# Also rebuild the blog PDFs (needs Pango: `brew install pango` on macOS)
+uv run --group pdf build.py
 ```
+
+Without `--group pdf` (or without Pango), the build keeps the existing PDFs as they are
+and says so.
 
 ---
 
