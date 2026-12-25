@@ -79,7 +79,7 @@ using both raised it.
 
 ### Ranking them
 
-One learned model (LightGBM) orders the candidates based on these 52 features.
+One learned model orders the candidates based on these 52 features.
 
 That order is meaningful among candidates of the same kind, but known, documented and novel
 candidates also compete with each other for the same 25 places. We settle this in a separate
