@@ -14,7 +14,7 @@ than 26,000 distinct biochemicals in food, most of them not systematically quant
 called them the "dark matter" of nutrition
 ([Barabási et al.](https://doi.org/10.1038/s43016-019-0005-1)).
 
-[Enveda CASMI 2026](https://secure.businesswire.com/news/home/20260915334355/en/Enveda-Is-Launching-the-Next-AlphaFold-Contest.-This-Time-to-Solve-the-Structures-of-90-of-Biological-Molecules-That-No-One-Can-Identify.),
+[Enveda CASMI 2026](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra),
 an open competition on identifying molecules from their spectra, was a chance to test how
 far machine learning can take this problem. We finished in the top 1%. The test molecules
 were natural products, not food samples, but the question is the same: *what is this
