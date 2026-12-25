@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 510" role="img" aria-labelledby="t">
+<title id="t">Public leaderboard score after each of 15 steps, from 0.253 to 0.409</title>
+<style>text { font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: #2c3557; } .v { font-weight: 600; fill: #1b2758; } .t { font-size: 13px; fill: #5d6583; }</style>
+<rect width="800" height="510" fill="#fff"/>
+<line x1="300" y1="14" x2="300" y2="470" stroke="#8d94ad"/><text class="t" x="300" y="492" text-anchor="middle">0</text>
+<line x1="405" y1="14" x2="405" y2="470" stroke="#e3e6ee"/><text class="t" x="405" y="492" text-anchor="middle">0.1</text>
+<line x1="510" y1="14" x2="510" y2="470" stroke="#e3e6ee"/><text class="t" x="510" y="492" text-anchor="middle">0.2</text>
+<line x1="615" y1="14" x2="615" y2="470" stroke="#e3e6ee"/><text class="t" x="615" y="492" text-anchor="middle">0.3</text>
+<line x1="720" y1="14" x2="720" y2="470" stroke="#e3e6ee"/><text class="t" x="720" y="492" text-anchor="middle">0.4</text>
+<text x="288" y="40" text-anchor="end">Retrieval by spectrum</text><path d="M300,25 h261.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-261.6 z" fill="#1c7499"/><text class="v" x="573.6" y="40">0.253</text>
+<text x="288" y="70" text-anchor="end">Better spectrum encoder</text><path d="M300,55 h282.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-282.7 z" fill="#1c7499"/><text class="v" x="594.7" y="70">0.273</text>
+<text x="288" y="100" text-anchor="end">Mechanistic forward model</text><path d="M300,85 h313.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-313.1 z" fill="#1c7499"/><text class="v" x="625.1" y="100">0.302</text>
+<text x="288" y="130" text-anchor="end">Close variants, structural prior</text><path d="M300,115 h350.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-350.9 z" fill="#1c7499"/><text class="v" x="662.9" y="130">0.338</text>
+<text x="288" y="160" text-anchor="end">Stricter benchmark</text><path d="M300,145 h343.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-343.6 z" fill="#8d94ad"/><text class="v" x="655.5" y="160">0.331</text>
+<text x="288" y="190" text-anchor="end">Spectral library matches</text><path d="M300,175 h355.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-355.1 z" fill="#1c7499"/><text class="v" x="667.1" y="190">0.342</text>
+<text x="288" y="220" text-anchor="end">Better noise model</text><path d="M300,205 h368.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-368.8 z" fill="#1c7499"/><text class="v" x="680.8" y="220">0.355</text>
+<text x="288" y="250" text-anchor="end">Learned ranking</text><path d="M300,235 h374.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-374.0 z" fill="#1c7499"/><text class="v" x="686.0" y="250">0.360</text>
+<text x="288" y="280" text-anchor="end">More encoder features</text><path d="M300,265 h384.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-384.5 z" fill="#1c7499"/><text class="v" x="696.5" y="280">0.370</text>
+<text x="288" y="310" text-anchor="end">Generated candidates</text><path d="M300,295 h392.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-392.9 z" fill="#1c7499"/><text class="v" x="704.9" y="310">0.378</text>
+<text x="288" y="340" text-anchor="end">PubChem candidates</text><path d="M300,325 h402.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-402.4 z" fill="#1c7499"/><text class="v" x="714.4" y="340">0.387</text>
+<text x="288" y="370" text-anchor="end">One unified ranking</text><path d="M300,355 h396.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-396.1 z" fill="#8d94ad"/><text class="v" x="708.0" y="370">0.381</text>
+<text x="288" y="400" text-anchor="end">Neural forward model</text><path d="M300,385 h403.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-403.4 z" fill="#1c7499"/><text class="v" x="715.4" y="400">0.388</text>
+<text x="288" y="430" text-anchor="end">Better choice of generated candidates</text><path d="M300,415 h418.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-418.1 z" fill="#1c7499"/><text class="v" x="730.1" y="430">0.402</text>
+<text x="288" y="460" text-anchor="end">Explicit novelty assumption</text><path d="M300,445 h425.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-425.4 z" fill="#1c7499"/><text class="v" x="737.5" y="460">0.409</text>
+</svg>

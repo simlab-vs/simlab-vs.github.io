@@ -6,6 +6,13 @@
     <description>Articles from the Scientific &amp; Industrial Machine Learning Laboratory, HES-SO Valais-Wallis</description>
     <language>en</language>
     <item>
+      <title>Naming the unknown: from mass spectra to molecules in food</title>
+      <link>https://simlab-vs.ch/blog/identifying-unknown-molecules.html</link>
+      <guid isPermaLink="true">https://simlab-vs.ch/blog/identifying-unknown-molecules.html</guid>
+      <pubDate>Thu, 24 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Mass spectrometry detects far more molecules in a sample than anyone can name. We built a machine-learning system that proposes structures for the unknown ones and finished 67th of 7,275 participants in the Enveda CASMI 2026 challenge. Here is how it works, where it still fails, and what it would take to apply it to food.</description>
+    </item>
+    <item>
       <title>Generative AI on your own terms: a reference stack for mid-sized institutions</title>
       <link>https://simlab-vs.ch/blog/generative-ai-reference-stack.html</link>
       <guid isPermaLink="true">https://simlab-vs.ch/blog/generative-ai-reference-stack.html</guid>
