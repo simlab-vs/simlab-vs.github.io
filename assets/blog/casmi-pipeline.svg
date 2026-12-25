@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" role="img" aria-labelledby="t">
+<title id="t">From spectra to a ranked list: four candidate sources, shared scoring models, one ranking step</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8d94ad"/></marker></defs>
+<style>text { font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #2c3557; } .band { font-size: 13px; font-weight: 700; letter-spacing: .08em; fill: #1c7499; } .h { font-size: 15.5px; font-weight: 600; fill: #1b2758; } .s { font-size: 13.5px; fill: #5d6583; } .box { fill: #fff; stroke: #c9ced9; stroke-width: 1.5; }</style>
+<rect width="800" height="610" fill="#fff"/>
+<rect class="box" x="230" y="12" width="340" height="64" rx="10"/><text class="h" x="400" y="40" text-anchor="middle">MS/MS spectra of one unknown molecule</text><text class="s" x="400" y="62" text-anchor="middle">fragment masses and intensities</text>
+<line x1="400" y1="80" x2="400" y2="108" stroke="#8d94ad" stroke-width="2" marker-end="url(#a)"/>
+<rect x="10" y="112" width="780" height="150" rx="12" fill="#f5f7fa"/><text class="band" x="26" y="140">PROPOSE CANDIDATES</text>
+<rect class="box" x="26" y="154" width="181" height="92" rx="10"/><text class="h" x="116.5" y="182" text-anchor="middle">Focused library</text><text class="s" x="116.5" y="204" text-anchor="middle">1.1 million molecules</text>
+<rect class="box" x="215" y="154" width="181" height="92" rx="10"/><text class="h" x="305.5" y="182" text-anchor="middle">PubChem</text><text class="s" x="305.5" y="204" text-anchor="middle">92 million further</text><text class="s" x="305.5" y="223" text-anchor="middle">structures</text>
+<rect class="box" x="404" y="154" width="181" height="92" rx="10"/><text class="h" x="494.5" y="182" text-anchor="middle">Close variants</text><text class="s" x="494.5" y="204" text-anchor="middle">one chemical edit</text><text class="s" x="494.5" y="223" text-anchor="middle">from a library hit</text>
+<rect class="box" x="593" y="154" width="181" height="92" rx="10"/><text class="h" x="683.5" y="182" text-anchor="middle">Generative model</text><text class="s" x="683.5" y="204" text-anchor="middle">new structures written</text><text class="s" x="683.5" y="223" text-anchor="middle">from the spectrum</text>
+<line x1="400" y1="266" x2="400" y2="294" stroke="#8d94ad" stroke-width="2" marker-end="url(#a)"/>
+<rect x="10" y="298" width="780" height="150" rx="12" fill="#f5f7fa"/><text class="band" x="26" y="326">SCORE EVERY CANDIDATE</text>
+<rect class="box" x="26" y="340" width="181" height="92" rx="10"/><text class="h" x="116.5" y="368" text-anchor="middle">Mechanistic model</text><text class="s" x="116.5" y="390" text-anchor="middle">simulates how the</text><text class="s" x="116.5" y="409" text-anchor="middle">molecule breaks</text>
+<rect class="box" x="215" y="340" width="181" height="92" rx="10"/><text class="h" x="305.5" y="368" text-anchor="middle">Neural model</text><text class="s" x="305.5" y="390" text-anchor="middle">learned prediction</text><text class="s" x="305.5" y="409" text-anchor="middle">of fragments</text>
+<rect class="box" x="404" y="340" width="181" height="92" rx="10"/><text class="h" x="494.5" y="368" text-anchor="middle">Spectrum encoder</text><text class="s" x="494.5" y="390" text-anchor="middle">matches spectra</text><text class="s" x="494.5" y="409" text-anchor="middle">to structures</text>
+<rect class="box" x="593" y="340" width="181" height="92" rx="10"/><text class="h" x="683.5" y="368" text-anchor="middle">Other evidence</text><text class="s" x="683.5" y="390" text-anchor="middle">plausible structure,</text><text class="s" x="683.5" y="409" text-anchor="middle">library match</text>
+<line x1="400" y1="452" x2="400" y2="480" stroke="#8d94ad" stroke-width="2" marker-end="url(#a)"/>
+<rect x="200" y="484" width="400" height="44" rx="10" fill="#e7f3f8" stroke="#1c7499" stroke-width="2"/><text class="h" x="400" y="512" text-anchor="middle">Ranking step, 52 features</text>
+<line x1="400" y1="532" x2="400" y2="560" stroke="#8d94ad" stroke-width="2" marker-end="url(#a)"/>
+<text class="h" x="400" y="586" text-anchor="middle">Up to 25 structures, best guess first</text></svg>
